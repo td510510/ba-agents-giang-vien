@@ -1,0 +1,629 @@
+﻿Issue Id,Issue Type,Summary,Description,Priority,Labels,Epic Link
+FR-002,Story,FR-002 Khách hàng gửi yêu cầu hoàn tiền từ trang chi tiết đơn hàng,"h2. 1. Context & User Story
+* *Vấn đề/giá trị nghiệp vụ:* Khách muốn hoàn tiền hiện phải gọi hotline để CSKH nhập tay, khoảng 400 cuộc mỗi tuần, gây quá tải (src: S-003). Khách cần tự gửi yêu cầu ngay trên trang chi tiết đơn hàng (src: S-001, S-004).
+* *Actor:* Khách hàng đã đăng nhập (src: A-015).
+* *User story:* Là khách hàng, tôi muốn gửi yêu cầu hoàn tiền từ trang chi tiết đơn hàng để được hoàn tiền mà không phải gọi hotline.
+* *Trigger:* Khách hàng chọn ""Yêu cầu hoàn tiền"" trên trang chi tiết đơn hàng, trên web hoặc ứng dụng (src: S-004, A-015). Tên nút là [ASSUMPTION] (mục 11 #2).
+
+h2. 2. Preconditions & Postconditions
+* *Tiền điều kiện:*
+  * Khách hàng đã đăng nhập (BR-036).
+  * Đơn hàng thuộc về tài khoản đang đăng nhập [ASSUMPTION] (mục 11 #3).
+  * Tại lúc mở biểu mẫu, đơn đủ điều kiện gửi: ở trạng thái ""Đã giao"" và đã thanh toán (BR-016), còn trong hạn (BR-001, BR-017, BR-053), chưa từng có yêu cầu hoàn tiền (BR-002, BR-019).
+* *Hậu điều kiện (thành công):* Đơn có đúng một yêu cầu hoàn tiền ở trạng thái ""Mới"", gồm sản phẩm và số lượng được chọn, số tiền hoàn, lý do và ghi chú (nếu có). Khách thấy trạng thái ""Mới"" trên trang chi tiết đơn hàng (src: A-004, A-009).
+* *Hậu điều kiện (thất bại):* Không có yêu cầu mới; yêu cầu đã có (nếu có) và đơn hàng không thay đổi.
+
+h2. 3. Main Flow
+1. Khách hàng đã đăng nhập mở trang chi tiết đơn hàng và chọn ""Yêu cầu hoàn tiền"".
+2. Hệ thống hiển thị biểu mẫu gồm sản phẩm của đơn, số lượng, lý do và ghi chú.
+3. Khách hàng chọn sản phẩm và số lượng muốn hoàn (BR-011).
+4. Hệ thống tính số tiền hoàn theo FR-001 và hiển thị trên biểu mẫu trước khi khách gửi [ASSUMPTION] (mục 11 #4).
+5. Khách hàng chọn đúng một lý do (BR-003, BR-031).
+6. Khách hàng nhập ghi chú nếu muốn; với lý do ""Khác"" thì bắt buộc nhập (BR-003, BR-032).
+7. Khách hàng chọn ""Gửi"".
+8. Hệ thống kiểm tra lại đăng nhập và điều kiện gửi tại thời điểm này (BR-018, BR-036, BR-051), rồi kiểm tra dữ liệu theo mục 6.
+9. Hệ thống tạo yêu cầu ở trạng thái ""Mới"" (BR-022) và ghi lịch sử tạo (BR-046).
+10. Hệ thống hiển thị ""Yêu cầu hoàn tiền đã được gửi."" [ASSUMPTION] (mục 11 #1) và hiển thị trạng thái ""Mới"" trên trang chi tiết đơn hàng.
+
+h2. 4. Alternative & Exception Flows
+Nội dung nguyên văn của mọi thông báo trong mục 4 và mục 6 là [ASSUMPTION] (mục 11 #1). Việc hiển thị lý do cụ thể khi khách không gửi được yêu cầu thuộc FR-005.
+
+* *A1* (tại bước 3, khách muốn hoàn nhiều sản phẩm): khách chọn nhiều sản phẩm với số lượng riêng; tất cả nằm trong một yêu cầu duy nhất (BR-011).
+* *A2* (từ bước 3 đến bước 6): khách rời biểu mẫu mà không gửi; hệ thống không tạo yêu cầu [ASSUMPTION] (mục 11 #5).
+* *E1* (tại bước 1 hoặc 8, khách chưa đăng nhập hoặc không còn đăng nhập): hệ thống hiển thị ""Vui lòng đăng nhập để gửi yêu cầu hoàn tiền."" và không tạo yêu cầu (BR-036).
+* *E2* (tại bước 8, đơn đã quá hạn, không ở trạng thái ""Đã giao"" hoặc chưa thanh toán): hệ thống hiển thị ""Không gửi được yêu cầu vì đơn hàng không còn đủ điều kiện hoàn tiền."" [ASSUMPTION] (mục 11 #6) và không tạo yêu cầu (BR-001, BR-016, BR-017, BR-018, BR-053).
+* *E3* (tại bước 8, đơn đã có yêu cầu, kể cả yêu cầu đã bị từ chối, đã hủy hoặc vừa được gửi trước đó): hệ thống hiển thị ""Đơn hàng này đã có yêu cầu hoàn tiền."" và không tạo yêu cầu thứ hai (BR-002, BR-019, BR-051). Nếu đồng thời rơi vào E2 thì chỉ hiển thị thông báo của E3 [ASSUMPTION] (mục 11 #7).
+* *E4* (tại bước 8, dữ liệu không đạt quy tắc mục 6): hệ thống hiển thị thông báo của từng trường bị lỗi, giữ nguyên dữ liệu khách đã nhập [ASSUMPTION] (mục 11 #8) và không tạo yêu cầu.
+* *E5* (tại bước 9, hệ thống không ghi nhận được yêu cầu): hệ thống hiển thị ""Chưa gửi được yêu cầu hoàn tiền. Vui lòng gửi lại."" và không để lại yêu cầu dở dang [ASSUMPTION] (mục 11 #9).
+
+h2. 5. Business Rules
+* *BR-001:* Chỉ hoàn tiền trong vòng 7 ngày kể từ ngày giao. (src: S-005)
+* *BR-002:* Mỗi đơn hàng chỉ được một yêu cầu hoàn tiền. (src: S-006)
+* *BR-003:* Khách phải chọn lý do khi gửi yêu cầu; ghi chú thêm là tùy chọn, trừ trường hợp nêu tại BR-032. (src: S-007, A-013)
+* *BR-011:* Khách chọn sản phẩm và số lượng muốn hoàn trong một yêu cầu duy nhất; hệ thống tự tính số tiền hoàn. (src: A-004)
+* *BR-016:* Chỉ đơn ở trạng thái ""Đã giao"" và đã thanh toán được gửi yêu cầu; không loại trừ theo nhóm sản phẩm. (src: A-006)
+* *BR-017:* Hạn 7 ngày tính theo ngày lịch, ngày giao là ngày 0, hết hạn lúc 23:59 ngày thứ 7 theo giờ Việt Nam. (src: A-007)
+* *BR-018:* Hạn gửi chỉ xét tại thời điểm khách gửi; yêu cầu gửi đúng hạn vẫn được xử lý dù duyệt sau hạn. (src: A-007)
+* *BR-019:* Một đơn chỉ có một yêu cầu bất kể kết quả; không gửi lại sau khi bị từ chối hoặc đã hủy. (src: A-008)
+* *BR-021:* Không cho sửa yêu cầu sau khi gửi. (src: A-008)
+* *BR-022:* Luồng trạng thái: Mới, Đang xử lý, Chờ quản lý duyệt (chỉ đơn lớn), Đã duyệt hoặc Từ chối, Đã hoàn tiền; có thêm trạng thái Đã hủy. (src: A-009)
+* *BR-031:* Chọn đúng một lý do trong danh sách cố định: Hàng lỗi, Sai mô tả, Giao thiếu, Khác. (src: A-013)
+* *BR-032:* Chọn lý do ""Khác"" thì bắt buộc nhập ghi chú. (src: A-013)
+* *BR-035:* Ghi chú của khách tối đa 500 ký tự; lý do từ chối tối đa 500 ký tự. (src: A-024) Ticket này chỉ áp dụng phần ghi chú của khách.
+* *BR-036:* Khách gửi yêu cầu trên web và ứng dụng, chỉ khi đã đăng nhập. (src: A-015)
+* *BR-046:* Lưu mọi lần tạo, nhận xử lý, duyệt, từ chối, hủy, hoàn tiền kèm người thực hiện, thời điểm và lý do. (src: A-020) Ticket này chỉ áp dụng lần tạo.
+* *BR-051:* Khi gửi hai lần liên tiếp hoặc đồng thời, chỉ yêu cầu đầu tiên được ghi nhận; lần sau báo đơn đã có yêu cầu. (src: A-026)
+* *BR-053:* Hạn 7 ngày tính theo ngày giao mới nhất tại thời điểm khách gửi. (src: A-028)
+
+h2. 6. Data & Validation
+||Trường||Kiểu||Bắt buộc||Quy tắc validate||Thông báo lỗi||
+| Sản phẩm muốn hoàn | Chọn nhiều từ sản phẩm của đơn | Có | Chọn ít nhất 1 sản phẩm [ASSUMPTION] (mục 11 #10) | ""Vui lòng chọn ít nhất một sản phẩm muốn hoàn tiền."" |
+| Số lượng muốn hoàn (mỗi sản phẩm đã chọn) | Số nguyên | Có | Từ 1 đến số lượng đã mua của sản phẩm trong đơn [ASSUMPTION] (mục 11 #10) | ""Số lượng muốn hoàn phải từ 1 đến <số lượng đã mua>."" |
+| Số tiền hoàn | Số tiền (đồng), chỉ đọc | Do hệ thống tính | Tính theo FR-001; khách không nhập và không sửa | Không có (chỉ đọc) |
+| Lý do | Chọn một | Có | Một trong: Hàng lỗi, Sai mô tả, Giao thiếu, Khác | ""Vui lòng chọn lý do hoàn tiền."" |
+| Ghi chú | Văn bản | Có khi Lý do = Khác; còn lại Không | Tối đa 500 ký tự; khi bắt buộc, chỉ gồm khoảng trắng được coi là chưa nhập [ASSUMPTION] (mục 11 #11) | Thiếu: ""Vui lòng nhập ghi chú khi chọn lý do Khác."" Quá dài: ""Ghi chú tối đa 500 ký tự."" |
+
+h2. 7. Permissions & Audit
+* *Ai được phép:* khách hàng đã đăng nhập (BR-036), chỉ với đơn của chính mình [ASSUMPTION] (mục 11 #3). CSKH tạo thay khách gọi hotline thuộc FR-008 (src: A-015).
+* *Ghi log/audit:* mỗi lần tạo yêu cầu được lưu kèm người thực hiện, thời điểm và lý do (BR-046, src: A-020). Việc xem lịch sử thuộc FR-023; thời gian lưu và ẩn danh thuộc FR-025.
+
+h2. 8. Acceptance Criteria
+{code}
+@happy
+Scenario: Gửi yêu cầu thành công, không nhập ghi chú   # BR-003, BR-011, BR-022, BR-046
+  Given khách A đã đăng nhập trên web
+    And đơn DH-100 của khách A đã thanh toán trực tuyến, gồm 2 áo giá thực trả 200.000đ mỗi áo, không giảm giá
+    And DH-100 ở trạng thái ""Đã giao"" từ ngày 2026-03-01 và chưa từng có yêu cầu hoàn tiền
+  When lúc 09:00 ngày 2026-03-04 khách A chọn 1 áo, lý do ""Giao thiếu"", để trống ghi chú và chọn ""Gửi""
+  Then hệ thống hiển thị ""Yêu cầu hoàn tiền đã được gửi.""
+    And trang chi tiết DH-100 hiển thị trạng thái ""Mới"" với 1 áo và số tiền hoàn 200.000đ
+    And lịch sử thao tác của yêu cầu có lần tạo do khách A thực hiện lúc 09:00 ngày 2026-03-04 với lý do ""Giao thiếu""
+
+@alternative
+Scenario: Nhiều sản phẩm trong một yêu cầu   # BR-011
+  Given đơn DH-101 đủ điều kiện, thanh toán trực tuyến, gồm 1 áo giá thực trả 200.000đ và 2 mũ giá thực trả 50.000đ mỗi mũ, không giảm giá
+  When khách chọn 1 áo và 2 mũ, lý do ""Giao thiếu"" và chọn ""Gửi""
+  Then DH-101 có đúng một yêu cầu gồm 1 áo và 2 mũ, số tiền hoàn 300.000đ
+    And khách không sửa được số tiền hoàn trên biểu mẫu
+
+@alternative
+Scenario: Gửi vào phút cuối của hạn   # BR-001, BR-017
+  Given đơn DH-102 đã thanh toán, giao lúc 08:00 ngày 2026-03-01, chưa có yêu cầu
+  When khách gửi yêu cầu hợp lệ với lý do ""Giao thiếu"" lúc 23:59:00 ngày 2026-03-08 giờ Việt Nam
+  Then hệ thống tạo yêu cầu trạng thái ""Mới""
+
+@exception
+Scenario: Mở biểu mẫu trong hạn nhưng gửi khi đã hết hạn   # BR-001, BR-017, BR-018
+  Given đơn DH-103 đã thanh toán, giao ngày 2026-03-01, chưa có yêu cầu
+    And khách mở biểu mẫu lúc 23:50 ngày 2026-03-08, chọn 1 sản phẩm và lý do ""Giao thiếu""
+  When khách chọn ""Gửi"" lúc 00:00 ngày 2026-03-09 giờ Việt Nam
+  Then hệ thống hiển thị ""Không gửi được yêu cầu vì đơn hàng không còn đủ điều kiện hoàn tiền."" và không tạo yêu cầu
+
+@alternative
+Scenario: Yêu cầu gửi đúng hạn vẫn còn hiệu lực sau khi hết hạn   # BR-018
+  Given đơn DH-104 giao ngày 2026-03-01 có yêu cầu gửi ngày 2026-03-08, chưa ai nhận xử lý
+  When khách mở trang chi tiết DH-104 ngày 2026-03-12
+  Then trang hiển thị yêu cầu vẫn ở trạng thái ""Mới""
+
+@alternative
+Scenario: Hạn tính theo ngày giao mới nhất   # BR-053
+  Given đơn DH-105 đã thanh toán có ngày giao ban đầu 2026-03-01, sau đó được cập nhật thành 2026-03-03, chưa có yêu cầu
+  When khách gửi yêu cầu hợp lệ với lý do ""Giao thiếu"" lúc 10:00 ngày 2026-03-10
+  Then hệ thống tạo yêu cầu trạng thái ""Mới""
+
+@exception
+Scenario Outline: Đơn không còn đủ trạng thái hoặc thanh toán lúc gửi   # BR-016
+  Given khách đã mở biểu mẫu của đơn DH-106, giao ngày 2026-03-01, chưa có yêu cầu, đã chọn 1 sản phẩm và lý do ""Giao thiếu""
+    And trước khi khách gửi, đơn được cập nhật thành ""<trạng thái đơn>"" và ""<thanh toán>""
+  When khách chọn ""Gửi"" ngày 2026-03-03
+  Then hệ thống hiển thị ""Không gửi được yêu cầu vì đơn hàng không còn đủ điều kiện hoàn tiền."" và không tạo yêu cầu
+
+  Examples:
+    | trạng thái đơn | thanh toán      |
+    | Đang giao      | đã thanh toán   |
+    | Đã giao        | chưa thanh toán |
+
+@exception
+Scenario: Chưa đăng nhập   # BR-036
+  Given người dùng chưa đăng nhập trên ứng dụng
+  When người dùng mở chức năng yêu cầu hoàn tiền của đơn DH-107
+  Then hệ thống hiển thị ""Vui lòng đăng nhập để gửi yêu cầu hoàn tiền."" và không mở biểu mẫu
+
+@exception
+Scenario Outline: Không gửi thêm sau khi yêu cầu đã bị từ chối hoặc đã hủy   # BR-002, BR-019
+  Given khách đã mở biểu mẫu của đơn DH-108 trên web khi đơn chưa có yêu cầu
+    And sau đó đơn đã có một yêu cầu gửi từ ứng dụng và yêu cầu đó đã chuyển sang ""<trạng thái>""
+  When khách chọn 1 sản phẩm, lý do ""Giao thiếu"" và chọn ""Gửi"" trên web, khi đơn còn trong hạn
+  Then hệ thống hiển thị ""Đơn hàng này đã có yêu cầu hoàn tiền."" và không tạo yêu cầu thứ hai
+
+  Examples:
+    | trạng thái |
+    | Từ chối    |
+    | Đã hủy     |
+
+@exception
+Scenario: Đơn vừa quá hạn vừa đã có yêu cầu   # BR-002
+  Given khách mở biểu mẫu của đơn DH-109, giao ngày 2026-03-01, trên web lúc 23:00 ngày 2026-03-08
+    And lúc 23:10 cùng ngày đơn đã có yêu cầu gửi từ ứng dụng
+  When khách chọn ""Gửi"" trên web lúc 00:05 ngày 2026-03-09
+  Then hệ thống chỉ hiển thị ""Đơn hàng này đã có yêu cầu hoàn tiền."" và không tạo yêu cầu thứ hai
+
+@exception
+Scenario: Bấm Gửi hai lần liên tiếp trên một thiết bị   # BR-051
+  Given khách đã nhập dữ liệu đúng quy tắc trên biểu mẫu của đơn DH-110 đủ điều kiện
+  When khách chọn ""Gửi"" hai lần liên tiếp
+  Then DH-110 chỉ có một yêu cầu
+    And hệ thống báo cho lần gửi sau ""Đơn hàng này đã có yêu cầu hoàn tiền.""
+
+@exception
+Scenario: Gửi gần đồng thời trên hai thiết bị   # BR-002, BR-051
+  Given khách mở biểu mẫu của đơn DH-111 đủ điều kiện trên cả web và ứng dụng, đã nhập dữ liệu đúng quy tắc
+  When khách chọn ""Gửi"" trên web rồi chọn ""Gửi"" trên ứng dụng sau 1 giây
+  Then DH-111 chỉ có một yêu cầu, là yêu cầu gửi từ web
+    And ứng dụng hiển thị ""Đơn hàng này đã có yêu cầu hoàn tiền.""
+
+@exception
+Scenario: Không sửa được yêu cầu đã gửi   # BR-021
+  Given đơn DH-112 có yêu cầu trạng thái ""Mới"" với lý do ""Giao thiếu""
+  When khách mở trang chi tiết DH-112
+  Then hệ thống không cung cấp thao tác sửa sản phẩm, số lượng, lý do hoặc ghi chú của yêu cầu
+
+@alternative
+Scenario: Danh sách lý do cố định, chọn đúng một   # BR-031
+  Given khách đang ở biểu mẫu của đơn DH-113
+  When khách chọn lý do ""Hàng lỗi"" rồi chọn tiếp ""Giao thiếu""
+  Then danh sách chỉ gồm ""Hàng lỗi"", ""Sai mô tả"", ""Giao thiếu"", ""Khác""
+    And chỉ ""Giao thiếu"" đang được chọn
+
+@exception
+Scenario: Chưa chọn lý do, dữ liệu đã nhập được giữ lại   # BR-003
+  Given khách đang ở biểu mẫu của đơn DH-114, đã chọn 1 sản phẩm và nhập ghi chú ""Thiếu 1 áo""
+  When khách không chọn lý do và chọn ""Gửi""
+  Then hệ thống hiển thị ""Vui lòng chọn lý do hoàn tiền."" và không tạo yêu cầu
+    And sản phẩm đã chọn và ghi chú ""Thiếu 1 áo"" vẫn còn trên biểu mẫu
+
+@exception
+Scenario Outline: Sản phẩm hoặc số lượng không đạt
+  Given khách đang ở biểu mẫu của đơn DH-115 có 2 áo đã mua, đã chọn lý do ""Giao thiếu""
+  When khách <thao tác> và chọn ""Gửi""
+  Then hệ thống hiển thị ""<thông báo>"" và không tạo yêu cầu
+
+  Examples:
+    | thao tác                 | thông báo                                         |
+    | không chọn sản phẩm nào  | Vui lòng chọn ít nhất một sản phẩm muốn hoàn tiền. |
+    | chọn áo với số lượng 0   | Số lượng muốn hoàn phải từ 1 đến 2.               |
+    | chọn áo với số lượng 3   | Số lượng muốn hoàn phải từ 1 đến 2.               |
+
+@exception
+Scenario Outline: Lý do Khác nhưng ghi chú không đạt   # BR-032
+  Given khách đang ở biểu mẫu của đơn DH-116 và đã chọn 1 sản phẩm
+  When khách chọn lý do ""Khác"", <ghi chú> và chọn ""Gửi""
+  Then hệ thống hiển thị ""Vui lòng nhập ghi chú khi chọn lý do Khác."" và không tạo yêu cầu
+
+  Examples:
+    | ghi chú                          |
+    | để trống ghi chú                 |
+    | nhập ghi chú gồm 5 khoảng trắng  |
+
+@alternative
+Scenario: Ghi chú đúng 500 ký tự   # BR-035
+  Given khách đang ở biểu mẫu của đơn DH-117 đủ điều kiện, thanh toán trực tuyến
+  When khách chọn 1 sản phẩm, lý do ""Khác"", nhập ghi chú đúng 500 ký tự và chọn ""Gửi""
+  Then hệ thống tạo yêu cầu trạng thái ""Mới"" với đủ 500 ký tự ghi chú
+
+@exception
+Scenario: Ghi chú 501 ký tự   # BR-035
+  Given khách đang ở biểu mẫu của đơn DH-118 đủ điều kiện, đã chọn 1 sản phẩm và lý do ""Khác""
+  When khách nhập ghi chú 501 ký tự và chọn ""Gửi""
+  Then hệ thống hiển thị ""Ghi chú tối đa 500 ký tự."" và không tạo yêu cầu
+
+@alternative
+Scenario: Rời biểu mẫu không gửi
+  Given khách đã chọn 1 sản phẩm và lý do ""Giao thiếu"" trên biểu mẫu của đơn DH-119 chưa có yêu cầu
+  When khách rời biểu mẫu mà không chọn ""Gửi""
+  Then trang chi tiết DH-119 không hiển thị yêu cầu hoàn tiền nào
+
+@exception
+Scenario: Hệ thống không ghi nhận được yêu cầu
+  Given khách đã nhập dữ liệu đúng quy tắc trên biểu mẫu của đơn DH-120 đủ điều kiện
+    And hệ thống đang không ghi nhận được yêu cầu mới
+  When khách chọn ""Gửi""
+  Then hệ thống hiển thị ""Chưa gửi được yêu cầu hoàn tiền. Vui lòng gửi lại.""
+    And trang chi tiết DH-120 không hiển thị yêu cầu hoàn tiền nào
+{code}
+
+h2. 9. NFR
+* Nguồn chỉ nêu mong muốn khách không phải chờ lâu (src: S-010), chưa có số đo cho thời gian hiển thị biểu mẫu, thời gian gửi yêu cầu và mức độ sẵn sàng của chức năng. Ghi ở mục 11 #13.
+
+h2. 10. Dependencies & Out of Scope
+* *Phụ thuộc:* FR-001 (tính số tiền hoàn); hệ thống đơn hàng cung cấp trạng thái đơn, tình trạng thanh toán, ngày giao, sản phẩm và số lượng đã mua.
+* *Liên quan:* FR-003 (ảnh bằng chứng khi gửi yêu cầu) và FR-004 (tài khoản ngân hàng cho đơn thanh toán khi nhận hàng) bổ sung dữ liệu và điều kiện vào biểu mẫu này; FR-005 (lý do không đủ điều kiện); FR-006 (xem yêu cầu đã gửi); FR-007 (hủy yêu cầu); FR-008 (CSKH tạo thay khách); FR-009 (yêu cầu nhập tay trước ngày ra mắt); FR-021 (thông báo cho khách); FR-023 (lịch sử thao tác); FR-025 (lưu giữ dữ liệu).
+* *Ngoài phạm vi:*
+  * Ảnh bằng chứng (thuộc FR-003).
+  * Tài khoản ngân hàng nhận tiền hoàn (thuộc FR-004).
+  * Hiển thị lý do cụ thể khi không gửi được yêu cầu (thuộc FR-005).
+  * Khách sửa yêu cầu sau khi gửi; gửi lại sau khi bị từ chối hoặc đã hủy (src: S-006, A-008).
+  * Khách chưa đăng nhập gửi yêu cầu (src: A-015).
+  * Trả hàng và thu hồi hàng (src: A-010).
+  * Loại trừ theo nhóm sản phẩm (src: A-006).
+  * CSKH tự thêm hoặc bớt lý do hoàn tiền (src: S-007, A-013).
+
+h2. 11. Assumptions & Open Questions
+Lưu ý: answers.md là GIẢ ĐỊNH ĐỂ TEST PIPELINE, không phải quyết định nghiệp vụ; mọi nội dung dẫn nguồn A-xxx trong ticket này chưa được stakeholder xác nhận và ticket không được đưa vào dự án thật.
+
+||#||Loại||Nội dung||Chủ sở hữu||Hạn||
+| 1 | [ASSUMPTION] | Nội dung nguyên văn của thông báo thành công và mọi thông báo lỗi ở mục 3, 4, 6, 8 | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 2 | [ASSUMPTION] | Tên nút ""Yêu cầu hoàn tiền"" và ""Gửi"" | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 3 | [ASSUMPTION] | Khách chỉ gửi được yêu cầu cho đơn thuộc tài khoản của mình | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 4 | [ASSUMPTION] | Số tiền hoàn được hiển thị cho khách trên biểu mẫu trước khi gửi | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 5 | [ASSUMPTION] | Rời biểu mẫu không gửi thì không tạo yêu cầu (không lưu nháp) | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 6 | [ASSUMPTION] | Khi đơn không còn đủ điều kiện lúc bấm ""Gửi"", FR-002 hiển thị một thông báo chung; lý do cụ thể do FR-005 quy định, cần đối chiếu khi viết FR-005 | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 7 | [ASSUMPTION] | Khi đơn vừa không còn đủ điều kiện vừa đã có yêu cầu, chỉ hiển thị thông báo đã có yêu cầu | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 8 | [ASSUMPTION] | Khi dữ liệu bị lỗi, hệ thống giữ nguyên dữ liệu khách đã nhập | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 9 | [ASSUMPTION] | Khi hệ thống không ghi nhận được yêu cầu, khách được báo gửi lại và không còn yêu cầu dở dang | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 10 | [ASSUMPTION] | Phải chọn ít nhất 1 sản phẩm; số lượng từ 1 đến số lượng đã mua | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 11 | [ASSUMPTION] | Ghi chú bắt buộc mà chỉ gồm khoảng trắng được coi là chưa nhập | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 12 | [OPEN] | Đơn thanh toán khi nhận hàng được coi là ""đã thanh toán"" từ thời điểm nào | Kế toán/Tài chính | Chưa xác định |
+| 13 | [OPEN] | Chỉ tiêu có số đo cho thời gian hiển thị biểu mẫu, thời gian gửi yêu cầu và mức độ sẵn sàng | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 14 | [OPEN] | Cách xử lý thời điểm gửi trong khoảng từ sau 23:59:00 đến trước 00:00 của ngày thứ 7 | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 15 | [OPEN] | Đơn hàng đã hoàn một phần hoặc đã đổi trả ngoài hệ thống (không có yêu cầu trong hệ thống) có được gửi yêu cầu không | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+
+h2. 12. Traceability
+* Nguồn: S-001, S-003, S-004, S-005, S-006, S-007, S-010
+* Câu trả lời đã duyệt (giả định để test): A-004, A-006, A-007, A-008, A-009, A-010, A-013, A-015, A-020, A-024, A-026, A-028
+* Business rules: BR-001, BR-002, BR-003, BR-011, BR-016, BR-017, BR-018, BR-019, BR-021, BR-022, BR-031, BR-032, BR-035, BR-036, BR-046, BR-051, BR-053",Highest,functional-requirement,EP-01
+FR-012,Story,"FR-012 CSKH chấp thuận yêu cầu đang xử lý, đơn lớn thì chuyển sang Chờ quản lý duyệt","h2. 1. Context & User Story
+* *Vấn đề/giá trị nghiệp vụ:* Yêu cầu hoàn tiền khách gửi phải được CSKH xem và duyệt; đơn lớn còn phải được Quản lý CSKH duyệt (src: S-008, S-009, A-002).
+* *Actor:* CSKH đã nhận xử lý yêu cầu (src: S-008, A-017).
+* *User story:* Là CSKH, tôi muốn chấp thuận yêu cầu hoàn tiền mình đang xử lý để yêu cầu được chuyển sang ""Đã duyệt"", hoặc sang ""Chờ quản lý duyệt"" nếu là đơn lớn.
+* *Trigger:* CSKH chọn ""Chấp thuận"" trên màn hình chi tiết yêu cầu.
+* *Định nghĩa dùng trong ticket:* ""Đơn lớn"" là yêu cầu có số tiền xin hoàn trên 3.000.000đ; đúng 3.000.000đ không tính là đơn lớn (BR-007).
+
+h2. 2. Preconditions & Postconditions
+* *Tiền điều kiện:* Yêu cầu ở trạng thái ""Đang xử lý"" và do chính CSKH đó nhận xử lý (FR-011; src: A-009, A-017).
+* *Hậu điều kiện (thành công, không phải đơn lớn):* Yêu cầu ở trạng thái ""Đã duyệt""; số tiền hoàn không đổi.
+* *Hậu điều kiện (thành công, đơn lớn):* Yêu cầu ở trạng thái ""Chờ quản lý duyệt""; số tiền hoàn không đổi. Quyết định cuối do Quản lý CSKH đưa ra (FR-014, FR-015).
+* *Hậu điều kiện (thất bại):* Thao tác bị chặn hoặc bị lỗi không làm đổi trạng thái, số tiền hoàn và quyết định đã có của yêu cầu.
+
+h2. 3. Main Flow
+Luồng chính áp dụng cho yêu cầu có số tiền xin hoàn từ 3.000.000đ trở xuống.
+
+1. CSKH mở yêu cầu ""Đang xử lý"" do mình nhận.
+2. Hệ thống hiển thị yêu cầu với số tiền hoàn ở dạng chỉ đọc (BR-012) và đúng hai lựa chọn kết quả ""Chấp thuận"", ""Từ chối"" (BR-009).
+3. CSKH chọn ""Chấp thuận"".
+4. Hệ thống kiểm tra trạng thái hiện tại, người nhận xử lý và số tiền xin hoàn của yêu cầu (BR-007, BR-040, BR-052). Hạn gửi yêu cầu không được xét lại tại bước này (BR-018).
+5. Hệ thống chuyển yêu cầu sang ""Đã duyệt"" và hiển thị trạng thái mới.
+6. Hệ thống ghi lịch sử thao tác gồm người thực hiện, thời điểm và kết quả (BR-046).
+
+h2. 4. Alternative & Exception Flows
+Khi nhiều điều kiện chặn cùng đúng, hệ thống chỉ hiển thị một thông báo theo thứ tự E3, E2, E4, E1 [ASSUMPTION].
+
+* *A1* (tại bước 5, số tiền xin hoàn trên 3.000.000đ): hệ thống chuyển yêu cầu sang ""Chờ quản lý duyệt"" thay vì ""Đã duyệt"", hiển thị trạng thái mới, rồi thực hiện bước 6 (BR-005, BR-007, BR-008).
+* *A2* (tại bước 3, CSKH chọn ""Từ chối""): xử lý theo FR-013.
+* *E1* (tại bước 4, CSKH không phải người nhận xử lý yêu cầu ""Đang xử lý""): hệ thống hiển thị ""Yêu cầu này đang do CSKH khác xử lý, bạn không thể thao tác."" [ASSUMPTION] và không đổi trạng thái (BR-040).
+* *E2* (tại bước 4, yêu cầu đang ""Chờ quản lý duyệt""): hệ thống hiển thị ""Yêu cầu đơn lớn đang chờ Quản lý CSKH duyệt."" [ASSUMPTION] và không đổi trạng thái (BR-005, BR-008).
+* *E3* (tại bước 4, yêu cầu đã có quyết định, tức đang ""Đã duyệt"", ""Từ chối"" hoặc ""Đã hoàn tiền""): hệ thống hiển thị ""Yêu cầu đã có quyết định, không thể thay đổi."" [ASSUMPTION] cùng trạng thái hiện tại và giữ nguyên quyết định trước đó (BR-052).
+* *E4* (tại bước 4, yêu cầu còn ""Mới"", chưa được nhận xử lý): hệ thống hiển thị ""Vui lòng nhận xử lý yêu cầu trước khi thao tác."" [ASSUMPTION] và không đổi trạng thái (BR-022, BR-040).
+* *E5* (tại bước 5 hoặc A1, không lưu được quyết định): hệ thống hiển thị ""Chưa lưu được quyết định. Trạng thái yêu cầu không đổi, vui lòng thử lại."" [ASSUMPTION] và giữ trạng thái ""Đang xử lý"".
+
+h2. 5. Business Rules
+* *BR-004:* Yêu cầu hoàn tiền sau khi khách gửi sẽ do CSKH xem và duyệt. (src: S-008)
+* *BR-005:* Với đơn lớn (định nghĩa tại BR-007) phải có Quản lý CSKH duyệt. (src: S-009, A-001, A-016)
+* *BR-007:* Đơn lớn là yêu cầu có số tiền xin hoàn trên 3.000.000đ; đúng 3.000.000đ không tính là đơn lớn. (src: A-001)
+* *BR-008:* CSKH xem trước; CSKH từ chối thì kết thúc, không cần quản lý; CSKH đồng ý với đơn lớn thì chuyển Quản lý CSKH và quyết định của quản lý là quyết định cuối. (src: A-002)
+* *BR-009:* Kết quả xử lý chỉ gồm Chấp thuận hoặc Từ chối; không có yêu cầu khách bổ sung thông tin. (src: A-003)
+* *BR-012:* CSKH và Quản lý CSKH chỉ chấp thuận hoặc từ chối, không sửa số tiền hoàn. (src: A-004)
+* *BR-018:* Hạn gửi chỉ xét tại thời điểm khách gửi; yêu cầu gửi đúng hạn vẫn được xử lý dù duyệt sau hạn. (src: A-007)
+* *BR-022:* Luồng trạng thái: Mới, Đang xử lý, Chờ quản lý duyệt (chỉ đơn lớn), Đã duyệt hoặc Từ chối, Đã hoàn tiền; có thêm trạng thái Đã hủy. (src: A-009)
+* *BR-040:* CSKH nhận xử lý thì yêu cầu chuyển ""Đang xử lý"" và người khác không thao tác được. (src: A-017)
+* *BR-046:* Lưu mọi lần tạo, nhận xử lý, duyệt, từ chối, hủy, hoàn tiền kèm người thực hiện, thời điểm và lý do. (src: A-020)
+* *BR-052:* Không đổi quyết định sau khi đã chấp thuận hoặc từ chối; điều chỉnh xử lý ngoài hệ thống. (src: A-027)
+
+h2. 6. Data & Validation
+||Trường||Kiểu||Bắt buộc||Quy tắc validate||Thông báo lỗi||
+| Quyết định | Thao tác chọn | Có | Một trong hai: ""Chấp thuận"", ""Từ chối"" (BR-009); ""Từ chối"" xử lý theo FR-013 | N/A - không có lựa chọn khác |
+| Số tiền hoàn | Số tiền (đ), chỉ đọc | Có (hệ thống tính, FR-001) | CSKH không sửa được (BR-012); trên 3.000.000đ thì chuyển ""Chờ quản lý duyệt"" (BR-007) | N/A - không cho nhập |
+| Trạng thái yêu cầu tại lúc chọn ""Chấp thuận"" | Trạng thái (hệ thống kiểm tra) | Có | Phải là ""Đang xử lý"" | ""Yêu cầu đơn lớn đang chờ Quản lý CSKH duyệt."" / ""Yêu cầu đã có quyết định, không thể thay đổi."" / ""Vui lòng nhận xử lý yêu cầu trước khi thao tác."" [ASSUMPTION] |
+| Người nhận xử lý | Người dùng (hệ thống ghi) | Có | Phải là CSKH đang thao tác (BR-040) | ""Yêu cầu này đang do CSKH khác xử lý, bạn không thể thao tác."" [ASSUMPTION] |
+
+h2. 7. Permissions & Audit
+* *Ai được phép:* chỉ CSKH đã nhận xử lý yêu cầu được chấp thuận ở bước này (BR-004, BR-040). Khách hàng không được chấp thuận yêu cầu (src: S-008). Việc Quản lý CSKH chấp thuận đơn lớn thuộc FR-014.
+* *Ghi log/audit:* mỗi lần CSKH chấp thuận, kể cả khi đơn lớn được chuyển sang ""Chờ quản lý duyệt"", ghi người thực hiện, thời điểm và kết quả (BR-046). Lý do khi chấp thuận: xem mục 11, #6. Việc xem lịch sử thuộc FR-023.
+
+h2. 8. Acceptance Criteria
+{code}
+@happy
+Scenario: CSKH chấp thuận yêu cầu không phải đơn lớn   # BR-004, BR-009, BR-046
+  Given yêu cầu YC-101 số tiền hoàn 1.200.000đ ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  And Hoa mở YC-101 và thấy đúng hai lựa chọn ""Chấp thuận"", ""Từ chối"", không có ""Yêu cầu bổ sung thông tin""
+  When Hoa chọn ""Chấp thuận"" lúc 15:00 ngày 07/12/2026
+  Then YC-101 chuyển sang ""Đã duyệt""
+  And lịch sử ghi người thực hiện Hoa, thời điểm 15:00 07/12/2026 và kết quả ""Chấp thuận""
+
+@alternative @boundary
+Scenario: Đúng 3.000.000đ không cần quản lý duyệt   # BR-007
+  Given yêu cầu YC-102 số tiền hoàn 3.000.000đ ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa chọn ""Chấp thuận""
+  Then YC-102 chuyển sang ""Đã duyệt""
+
+@alternative @boundary
+Scenario: 3.000.001đ chuyển sang Chờ quản lý duyệt   # BR-005, BR-007, BR-008, BR-046
+  Given yêu cầu YC-103 số tiền hoàn 3.000.001đ ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa chọn ""Chấp thuận""
+  Then YC-103 chuyển sang ""Chờ quản lý duyệt"", không phải ""Đã duyệt""
+  And lịch sử ghi người thực hiện Hoa, thời điểm thao tác và kết quả ""Chấp thuận""
+
+@alternative
+Scenario: CSKH không sửa được số tiền hoàn   # BR-012
+  Given yêu cầu YC-104 số tiền hoàn 850.000đ ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa mở YC-104
+  Then số tiền 850.000đ hiển thị chỉ đọc, không có cách nhập số khác
+  And sau khi Hoa chọn ""Chấp thuận"", số tiền hoàn của YC-104 vẫn là 850.000đ
+
+@alternative
+Scenario: Chấp thuận sau khi đã hết hạn gửi yêu cầu   # BR-018
+  Given đơn của yêu cầu YC-105 (900.000đ) được giao ngày 01/12/2026 và khách gửi YC-105 lúc 22:00 ngày 08/12/2026
+  And YC-105 ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa chọn ""Chấp thuận"" ngày 10/12/2026
+  Then YC-105 chuyển sang ""Đã duyệt"" và không có thông báo quá hạn
+
+@exception
+Scenario: CSKH khác không chấp thuận được   # BR-040
+  Given yêu cầu YC-106 ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When CSKH Nam chọn ""Chấp thuận"" trên YC-106
+  Then hệ thống hiển thị ""Yêu cầu này đang do CSKH khác xử lý, bạn không thể thao tác.""
+  And YC-106 vẫn ở trạng thái ""Đang xử lý""
+
+@exception
+Scenario: CSKH không chấp thuận thay quản lý   # BR-005, BR-008
+  Given yêu cầu YC-107 số tiền hoàn 3.200.000đ ở trạng thái ""Chờ quản lý duyệt"" sau khi CSKH Hoa đã chấp thuận
+  When Hoa chọn ""Chấp thuận"" trên YC-107
+  Then hệ thống hiển thị ""Yêu cầu đơn lớn đang chờ Quản lý CSKH duyệt.""
+  And YC-107 vẫn ở trạng thái ""Chờ quản lý duyệt""
+
+@exception
+Scenario: Không đổi được yêu cầu đã bị từ chối   # BR-052
+  Given CSKH Hoa đang mở yêu cầu YC-108 (600.000đ) ở hai cửa sổ
+  And Hoa đã từ chối YC-108 ở cửa sổ thứ nhất và YC-108 chuyển sang ""Từ chối""
+  When Hoa chọn ""Chấp thuận"" ở cửa sổ thứ hai
+  Then hệ thống hiển thị ""Yêu cầu đã có quyết định, không thể thay đổi."" cùng trạng thái ""Từ chối""
+  And YC-108 vẫn ở trạng thái ""Từ chối""
+
+@exception
+Scenario: Chưa nhận xử lý thì không chấp thuận được   # BR-022, BR-040
+  Given yêu cầu YC-109 ở trạng thái ""Mới""
+  When CSKH Hoa chọn ""Chấp thuận"" trên YC-109
+  Then hệ thống hiển thị ""Vui lòng nhận xử lý yêu cầu trước khi thao tác.""
+  And YC-109 vẫn ở trạng thái ""Mới""
+
+@exception
+Scenario: Không lưu được quyết định
+  Given yêu cầu YC-110 (700.000đ) ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận và hệ thống không lưu được quyết định
+  When Hoa chọn ""Chấp thuận""
+  Then hệ thống hiển thị ""Chưa lưu được quyết định. Trạng thái yêu cầu không đổi, vui lòng thử lại.""
+  And YC-110 vẫn ở trạng thái ""Đang xử lý""
+{code}
+
+h2. 9. NFR
+* Thời gian phản hồi của hệ thống khi chấp thuận và số người dùng đồng thời: nguồn chưa có số đo, xem mục 11, #7.
+
+h2. 10. Dependencies & Out of Scope
+* *Phụ thuộc:* FR-011 (CSKH nhận xử lý yêu cầu).
+* *Chức năng liên quan:* FR-001 (tính số tiền hoàn); FR-013 (CSKH từ chối); FR-014 (Quản lý CSKH chấp thuận đơn lớn); FR-015 (Quản lý CSKH từ chối đơn lớn); FR-016 (thời hạn quyết định và nhắc quá hạn); FR-017, FR-018 (chi trả); FR-021 (thông báo cho khách); FR-023 (lịch sử thao tác).
+* *Ngoài phạm vi:* quyết định của Quản lý CSKH (FR-014, FR-015); sửa số tiền hoàn (A-004); yêu cầu khách bổ sung thông tin (A-003); đổi quyết định sau khi đã chấp thuận hoặc từ chối (A-027).
+
+h2. 11. Assumptions & Open Questions
+||#||Loại||Nội dung||Chủ sở hữu||Hạn||
+| 1 | [OPEN] | answers.md của run này là GIẢ ĐỊNH ĐỂ TEST PIPELINE, không phải quyết định nghiệp vụ; mọi chi tiết dẫn nguồn A-xxx trong ticket chưa được stakeholder xác nhận, không đưa ticket vào dự án thật | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 2 | [ASSUMPTION] | Nội dung bốn thông báo dùng chung: CSKH khác đang xử lý (E1), đang chờ quản lý duyệt (E2), đã có quyết định (E3), chưa nhận xử lý (E4) | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 3 | [ASSUMPTION] | Thao tác ""Chấp thuận"" vẫn chọn được khi yêu cầu không còn hợp lệ (người khác nhận, chưa nhận, đang chờ quản lý, đã có quyết định) và hệ thống chặn tại lúc chọn | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 4 | [ASSUMPTION] | Khi nhiều điều kiện chặn cùng đúng, thứ tự ưu tiên thông báo là: đã có quyết định, đang chờ quản lý duyệt, chưa nhận xử lý, CSKH khác đang xử lý | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 5 | [ASSUMPTION] | Cách xử lý và nội dung thông báo khi không lưu được quyết định (E5) | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 6 | [OPEN] | BR-046 yêu cầu lưu lý do, nhưng chưa nguồn nào nêu CSKH có phải nhập lý do khi chấp thuận; ticket này không có ô lý do chấp thuận | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 7 | [OPEN] | Chỉ tiêu thời gian phản hồi và tải đồng thời của thao tác chấp thuận | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 8 | [OPEN] | Quản lý CSKH có được làm bước xem trước của CSKH không; nếu có, với đơn lớn một người có được duyệt cả hai bước không | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 9 | [OPEN] | Thông báo khi CSKH chọn ""Chấp thuận"" trên yêu cầu đã ""Đã hủy"" chưa được xác định | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+
+h2. 12. Traceability
+* Nguồn: S-008, S-009
+* Câu trả lời (giả định để test, chưa được stakeholder duyệt): A-001, A-002, A-003, A-004, A-007, A-009, A-016, A-017, A-020, A-027
+* Business rules: BR-004, BR-005, BR-007, BR-008, BR-009, BR-012, BR-018, BR-022, BR-040, BR-046, BR-052",Highest,functional-requirement,EP-02
+FR-013,Story,FR-013 CSKH từ chối yêu cầu đang xử lý kèm lý do,"h2. 1. Context & User Story
+* *Vấn đề/giá trị nghiệp vụ:* Yêu cầu hoàn tiền khách gửi phải được CSKH xem và quyết định. Khi CSKH từ chối, yêu cầu kết thúc và lý do từ chối được gửi cho khách (src: S-008, A-002, A-003).
+* *Actor:* CSKH đã nhận xử lý yêu cầu (src: S-008, A-017).
+* *User story:* Là CSKH, tôi muốn từ chối yêu cầu hoàn tiền mình đang xử lý kèm lý do để kết thúc yêu cầu và khách biết vì sao không được hoàn tiền.
+* *Trigger:* CSKH chọn ""Từ chối"" trên màn hình chi tiết yêu cầu.
+
+h2. 2. Preconditions & Postconditions
+* *Tiền điều kiện:* Yêu cầu ở trạng thái ""Đang xử lý"" và do chính CSKH đó nhận xử lý (FR-011; src: A-009, A-017).
+* *Hậu điều kiện (thành công):*
+  * Yêu cầu ở trạng thái cuối ""Từ chối"" và lý do từ chối được lưu (src: A-003, A-009).
+  * Lịch sử thao tác có bản ghi từ chối (src: A-020).
+  * Khách thấy trạng thái ""Từ chối"" trên trang chi tiết đơn (src: A-009).
+* *Hậu điều kiện (thất bại):* Thao tác bị chặn hoặc bị lỗi không làm đổi trạng thái và quyết định đã có của yêu cầu, và không tạo bản ghi từ chối [ASSUMPTION].
+
+h2. 3. Main Flow
+1. CSKH mở yêu cầu ""Đang xử lý"" do mình nhận.
+2. Hệ thống hiển thị nội dung yêu cầu và đúng hai lựa chọn kết quả ""Chấp thuận"", ""Từ chối"" (BR-004, BR-009).
+3. CSKH chọn ""Từ chối"".
+4. Hệ thống kiểm tra trạng thái yêu cầu và người nhận xử lý, rồi hiển thị ô ""Lý do từ chối"" (bắt buộc, tối đa 500 ký tự) (BR-010, BR-035, BR-040).
+5. CSKH nhập lý do và xác nhận từ chối.
+6. Hệ thống kiểm tra lại trạng thái yêu cầu và người nhận xử lý, sau đó kiểm tra lý do (mục 6). Hạn gửi yêu cầu không được xét lại (BR-018, BR-052).
+7. Hệ thống chuyển yêu cầu sang ""Từ chối"", lưu lý do và hiển thị trạng thái mới. Yêu cầu kết thúc và không chuyển Quản lý CSKH, kể cả khi là đơn lớn (BR-007, BR-008, BR-023).
+8. Hệ thống ghi lịch sử thao tác gồm người thực hiện, thời điểm, kết quả và lý do (BR-046).
+
+Việc gửi thông báo từ chối kèm lý do cho khách thuộc FR-021 (BR-010).
+
+h2. 4. Alternative & Exception Flows
+Các điều kiện chặn E1 đến E4 được kiểm tra tại bước 4 và bước 6. Khi nhiều điều kiện chặn cùng đúng, hệ thống chỉ hiển thị một thông báo theo thứ tự E3, E2, E4, E1 [ASSUMPTION]. Điều kiện chặn được xét trước việc kiểm tra lý do (E6, E7) [ASSUMPTION].
+
+* *A1* (tại bước 3, CSKH chọn ""Chấp thuận""): xử lý theo FR-012.
+* *A2* (tại bước 5, CSKH bỏ thao tác trước khi xác nhận) [ASSUMPTION]: hệ thống đóng ô nhập, không lưu lý do và giữ trạng thái ""Đang xử lý"".
+* *E1* (CSKH không phải người nhận xử lý yêu cầu ""Đang xử lý""): hệ thống hiển thị ""Yêu cầu này đang do CSKH khác xử lý, bạn không thể thao tác."" [ASSUMPTION] và không đổi trạng thái (BR-040).
+* *E2* (yêu cầu đang ""Chờ quản lý duyệt""): hệ thống hiển thị ""Yêu cầu đơn lớn đang chờ Quản lý CSKH duyệt."" [ASSUMPTION] và không đổi trạng thái (BR-008).
+* *E3* (yêu cầu đã có quyết định, tức đang ""Đã duyệt"", ""Từ chối"" hoặc ""Đã hoàn tiền""): hệ thống hiển thị ""Yêu cầu đã có quyết định, không thể thay đổi."" [ASSUMPTION] cùng trạng thái hiện tại và giữ nguyên quyết định trước đó (BR-052).
+* *E4* (yêu cầu còn ""Mới"", chưa được nhận xử lý): hệ thống hiển thị ""Vui lòng nhận xử lý yêu cầu trước khi thao tác."" [ASSUMPTION] và không đổi trạng thái (BR-022, BR-040).
+* *E5* (tại bước 7, không lưu được quyết định): hệ thống hiển thị ""Chưa lưu được quyết định. Trạng thái yêu cầu không đổi, vui lòng thử lại."" [ASSUMPTION], giữ trạng thái ""Đang xử lý"" và giữ lý do đã nhập trên màn hình [ASSUMPTION].
+* *E6* (tại bước 6, lý do để trống hoặc chỉ gồm khoảng trắng): hệ thống hiển thị ""Vui lòng nhập lý do từ chối."" [ASSUMPTION] và giữ trạng thái ""Đang xử lý"" (BR-010).
+* *E7* (tại bước 6, lý do dài hơn 500 ký tự): hệ thống hiển thị ""Lý do từ chối tối đa 500 ký tự."" [ASSUMPTION] và giữ trạng thái ""Đang xử lý"" (BR-035).
+
+h2. 5. Business Rules
+* *BR-004:* Yêu cầu hoàn tiền sau khi khách gửi sẽ do CSKH xem và duyệt. (src: S-008)
+* *BR-007:* Đơn lớn là yêu cầu có số tiền xin hoàn trên 3.000.000đ; đúng 3.000.000đ không tính là đơn lớn. (src: A-001)
+* *BR-008:* CSKH xem trước; CSKH từ chối thì kết thúc, không cần quản lý; CSKH đồng ý với đơn lớn thì chuyển Quản lý CSKH và quyết định của quản lý là quyết định cuối. (src: A-002)
+* *BR-009:* Kết quả xử lý chỉ gồm Chấp thuận hoặc Từ chối; không có yêu cầu khách bổ sung thông tin. (src: A-003)
+* *BR-010:* Từ chối bắt buộc ghi lý do; lý do được gửi kèm thông báo cho khách. (src: A-003)
+* *BR-018:* Hạn gửi chỉ xét tại thời điểm khách gửi; yêu cầu gửi đúng hạn vẫn được xử lý dù duyệt sau hạn. (src: A-007)
+* *BR-022:* Luồng trạng thái: Mới, Đang xử lý, Chờ quản lý duyệt (chỉ đơn lớn), Đã duyệt hoặc Từ chối, Đã hoàn tiền; có thêm trạng thái Đã hủy. (src: A-009)
+* *BR-023:* Trạng thái cuối là Từ chối, Đã hủy, Đã hoàn tiền; khách thấy mọi trạng thái trên trang chi tiết đơn. (src: A-009)
+* *BR-035:* Ghi chú của khách tối đa 500 ký tự; lý do từ chối tối đa 500 ký tự. (src: A-024)
+* *BR-040:* CSKH nhận xử lý thì yêu cầu chuyển ""Đang xử lý"" và người khác không thao tác được. (src: A-017)
+* *BR-046:* Lưu mọi lần tạo, nhận xử lý, duyệt, từ chối, hủy, hoàn tiền kèm người thực hiện, thời điểm và lý do. (src: A-020)
+* *BR-052:* Không đổi quyết định sau khi đã chấp thuận hoặc từ chối; điều chỉnh xử lý ngoài hệ thống. (src: A-027)
+
+h2. 6. Data & Validation
+||Trường||Kiểu||Bắt buộc||Quy tắc validate||Thông báo lỗi||
+| Lý do từ chối | Văn bản | Có | Không để trống hoặc chỉ gồm khoảng trắng [ASSUMPTION]; tối đa 500 ký tự (BR-010, BR-035) | ""Vui lòng nhập lý do từ chối."" / ""Lý do từ chối tối đa 500 ký tự."" [ASSUMPTION] |
+| Trạng thái yêu cầu khi chọn và khi xác nhận ""Từ chối"" | Trạng thái (hệ thống kiểm tra) | Có | Phải là ""Đang xử lý"" | ""Yêu cầu đơn lớn đang chờ Quản lý CSKH duyệt."" / ""Yêu cầu đã có quyết định, không thể thay đổi."" / ""Vui lòng nhận xử lý yêu cầu trước khi thao tác."" [ASSUMPTION] |
+| Người nhận xử lý | Người dùng (hệ thống ghi) | Có | Phải là CSKH đang thao tác (BR-040) | ""Yêu cầu này đang do CSKH khác xử lý, bạn không thể thao tác."" [ASSUMPTION] |
+
+h2. 7. Permissions & Audit
+* *Ai được phép:* chỉ CSKH đã nhận xử lý yêu cầu được từ chối ở bước này (BR-004, BR-040). Khách hàng không có thao tác từ chối (src: S-008). Việc Quản lý CSKH từ chối đơn lớn thuộc FR-015.
+* *Ghi log/audit:* mỗi lần từ chối ghi người thực hiện, thời điểm, kết quả và lý do (BR-046). CSKH và Quản lý CSKH xem được lịch sử; khách chỉ thấy trạng thái và thời điểm (src: A-020). Việc xem lịch sử thuộc FR-023; thời gian lưu dữ liệu thuộc FR-025.
+
+h2. 8. Acceptance Criteria
+{code}
+@happy
+Scenario: CSKH từ chối yêu cầu đang xử lý   # BR-004, BR-009, BR-010, BR-023, BR-046
+  Given yêu cầu YC-201 số tiền xin hoàn 450.000đ ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  And Hoa mở YC-201, xem được nội dung yêu cầu và đúng hai lựa chọn ""Chấp thuận"", ""Từ chối"", không có ""Yêu cầu bổ sung thông tin""
+  When Hoa chọn ""Từ chối"", nhập lý do ""Ảnh cho thấy sản phẩm không bị lỗi"" và xác nhận lúc 15:00 ngày 07/12/2026
+  Then YC-201 chuyển sang ""Từ chối""
+  And lịch sử ghi người thực hiện Hoa, thời điểm 15:00 07/12/2026, kết quả ""Từ chối"" và lý do đã nhập
+  And khách thấy trạng thái ""Từ chối"" trên trang chi tiết đơn
+
+@alternative @boundary
+Scenario Outline: CSKH từ chối thì kết thúc ở cả hai phía ngưỡng đơn lớn   # BR-007, BR-008
+  Given yêu cầu <ma> số tiền xin hoàn <so_tien> ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa từ chối với lý do ""Không thiếu hàng theo biên bản đóng gói""
+  Then <ma> chuyển sang ""Từ chối""
+  And <ma> không chuyển sang ""Chờ quản lý duyệt""
+
+  Examples:
+    | ma     | so_tien    |
+    | YC-202 | 3.000.000đ |
+    | YC-203 | 3.000.001đ |
+
+@alternative
+Scenario: Từ chối sau khi đã hết hạn gửi yêu cầu   # BR-018
+  Given đơn của yêu cầu YC-204 (900.000đ) được giao ngày 01/12/2026 và khách gửi YC-204 lúc 22:00 ngày 08/12/2026
+  And YC-204 ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa từ chối với lý do ""Sản phẩm đã qua sử dụng"" ngày 10/12/2026
+  Then YC-204 chuyển sang ""Từ chối"" và không có thông báo quá hạn
+
+@alternative
+Scenario: CSKH bỏ thao tác trước khi xác nhận
+  Given CSKH Hoa đang nhập lý do ""Sản phẩm đúng mô tả"" cho yêu cầu YC-205 ở ""Đang xử lý""
+  When Hoa bỏ thao tác
+  Then ô nhập lý do được đóng và YC-205 vẫn ở ""Đang xử lý""
+  And lịch sử không có bản ghi từ chối
+
+@exception
+Scenario Outline: Không nhập lý do từ chối   # BR-010
+  Given yêu cầu YC-206 ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa xác nhận từ chối với ô lý do <noi_dung>
+  Then hệ thống hiển thị ""Vui lòng nhập lý do từ chối.""
+  And YC-206 vẫn ở ""Đang xử lý""
+
+  Examples:
+    | noi_dung           |
+    | để trống           |
+    | gồm 3 khoảng trắng |
+
+@boundary
+Scenario: Lý do dài đúng 500 ký tự được chấp nhận   # BR-035
+  Given yêu cầu YC-207 ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa xác nhận từ chối với lý do dài 500 ký tự
+  Then YC-207 chuyển sang ""Từ chối"" và lịch sử hiển thị đủ 500 ký tự
+
+@boundary @exception
+Scenario: Lý do dài 501 ký tự bị chặn   # BR-035
+  Given yêu cầu YC-208 ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When Hoa xác nhận từ chối với lý do dài 501 ký tự
+  Then hệ thống hiển thị ""Lý do từ chối tối đa 500 ký tự.""
+  And YC-208 vẫn ở ""Đang xử lý""
+
+@exception
+Scenario: CSKH khác không từ chối được   # BR-040
+  Given yêu cầu YC-209 ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận
+  When CSKH Nam chọn ""Từ chối"" trên YC-209
+  Then hệ thống hiển thị ""Yêu cầu này đang do CSKH khác xử lý, bạn không thể thao tác.""
+  And YC-209 vẫn ở ""Đang xử lý""
+
+@exception
+Scenario: Yêu cầu đang chờ quản lý duyệt   # BR-008
+  Given yêu cầu YC-210 (3.200.000đ) ở ""Chờ quản lý duyệt"" sau khi CSKH Hoa đã chấp thuận
+  When Hoa chọn ""Từ chối"" trên YC-210
+  Then hệ thống hiển thị ""Yêu cầu đơn lớn đang chờ Quản lý CSKH duyệt.""
+  And YC-210 vẫn ở ""Chờ quản lý duyệt""
+
+@exception
+Scenario: Không đổi được yêu cầu đã được chấp thuận   # BR-052
+  Given CSKH Hoa đang mở yêu cầu YC-211 (600.000đ) ở hai cửa sổ và đã nhập lý do ""Quá số lượng đã mua"" ở cửa sổ thứ hai
+  And Hoa đã chấp thuận YC-211 ở cửa sổ thứ nhất
+  When Hoa xác nhận từ chối ở cửa sổ thứ hai
+  Then hệ thống hiển thị ""Yêu cầu đã có quyết định, không thể thay đổi."" cùng trạng thái ""Đã duyệt""
+  And YC-211 vẫn ở ""Đã duyệt""
+
+@exception
+Scenario: Chưa nhận xử lý thì không từ chối được   # BR-022, BR-040
+  Given yêu cầu YC-212 ở trạng thái ""Mới""
+  When CSKH Hoa chọn ""Từ chối"" trên YC-212
+  Then hệ thống hiển thị ""Vui lòng nhận xử lý yêu cầu trước khi thao tác.""
+  And YC-212 vẫn ở ""Mới""
+
+@exception
+Scenario Outline: Người khác thao tác trên yêu cầu không còn ở Đang xử lý
+  Given yêu cầu YC-213 do CSKH Hoa nhận xử lý trước đó và hiện ở trạng thái ""<trang_thai>""
+  When CSKH Nam chọn ""Từ chối"" trên YC-213
+  Then hệ thống chỉ hiển thị ""<thong_bao>""
+  And YC-213 vẫn ở trạng thái ""<trang_thai>""
+
+  Examples:
+    | trang_thai        | thong_bao                                      |
+    | Chờ quản lý duyệt | Yêu cầu đơn lớn đang chờ Quản lý CSKH duyệt.   |
+    | Từ chối           | Yêu cầu đã có quyết định, không thể thay đổi.  |
+
+@exception
+Scenario: Không lưu được quyết định
+  Given yêu cầu YC-214 ở trạng thái ""Đang xử lý"" do CSKH Hoa nhận và hệ thống không lưu được quyết định
+  When Hoa xác nhận từ chối với lý do ""Sản phẩm giao đúng mô tả""
+  Then hệ thống hiển thị ""Chưa lưu được quyết định. Trạng thái yêu cầu không đổi, vui lòng thử lại.""
+  And YC-214 vẫn ở ""Đang xử lý"" và lý do đã nhập vẫn còn trên màn hình
+{code}
+
+h2. 9. NFR
+* Thời gian phản hồi của hệ thống khi từ chối và số người dùng đồng thời: nguồn chưa có số đo, xem mục 11, #8.
+
+h2. 10. Dependencies & Out of Scope
+* *Phụ thuộc:* FR-011 (CSKH nhận xử lý yêu cầu).
+* *Chức năng liên quan:* FR-012 (CSKH chấp thuận); FR-015 (Quản lý CSKH từ chối đơn lớn); FR-016 (thời hạn quyết định và nhắc quá hạn); FR-021 (thông báo cho khách); FR-023 (lịch sử thao tác); FR-025 (lưu giữ dữ liệu).
+* *Ngoài phạm vi:* quyết định của Quản lý CSKH (FR-014, FR-015); yêu cầu khách bổ sung thông tin (A-003); đổi quyết định sau khi đã chấp thuận hoặc từ chối (A-027).
+
+h2. 11. Assumptions & Open Questions
+||#||Loại||Nội dung||Chủ sở hữu||Hạn||
+| 1 | [OPEN] | answers.md của run này là GIẢ ĐỊNH ĐỂ TEST PIPELINE, không phải quyết định nghiệp vụ; mọi chi tiết dẫn nguồn A-xxx trong ticket chưa được stakeholder xác nhận, không đưa ticket vào dự án thật | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 2 | [ASSUMPTION] | Nội dung bốn thông báo dùng chung với FR-012: CSKH khác đang xử lý (E1), đang chờ quản lý duyệt (E2), đã có quyết định (E3), chưa nhận xử lý (E4) | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 3 | [ASSUMPTION] | Thao tác ""Từ chối"" vẫn chọn được khi yêu cầu không còn hợp lệ; hệ thống chặn khi chọn và khi xác nhận | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 4 | [ASSUMPTION] | Thứ tự ưu tiên thông báo (giống FR-012): đã có quyết định, đang chờ quản lý duyệt, chưa nhận xử lý, CSKH khác đang xử lý; điều kiện chặn được xét trước việc kiểm tra lý do | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 5 | [ASSUMPTION] | Lý do chỉ gồm khoảng trắng được coi là để trống; nội dung thông báo lỗi của ô lý do (E6, E7) | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 6 | [ASSUMPTION] | CSKH được bỏ thao tác trước khi xác nhận (A2); thao tác thất bại không tạo bản ghi từ chối | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 7 | [ASSUMPTION] | Cách xử lý khi không lưu được quyết định (E5): thông báo giống FR-012, giữ lại lý do đã nhập | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 8 | [OPEN] | Chỉ tiêu thời gian phản hồi và tải đồng thời của thao tác từ chối | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 9 | [OPEN] | Thông báo khi CSKH chọn ""Từ chối"" trên yêu cầu đã ""Đã hủy"" chưa được xác định | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+| 10 | [OPEN] | Quản lý CSKH có được làm bước xem trước của CSKH (nhận xử lý và từ chối) hay không | Lan Nguyen (Trưởng CSKH) | Chưa xác định |
+
+h2. 12. Traceability
+* Nguồn: S-008
+* Câu trả lời (giả định để test, chưa được stakeholder duyệt): A-001, A-002, A-003, A-007, A-009, A-017, A-020, A-024, A-027
+* Business rules: BR-004, BR-007, BR-008, BR-009, BR-010, BR-018, BR-022, BR-023, BR-035, BR-040, BR-046, BR-052",Highest,functional-requirement,EP-02

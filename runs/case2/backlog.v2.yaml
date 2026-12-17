@@ -1,0 +1,427 @@
+# LƯU Ý: backlog này dựa trên answers.md là GIẢ ĐỊNH ĐỂ TEST PIPELINE, không phải quyết định nghiệp vụ; chưa stakeholder nào xác nhận.
+# Bản v2: sửa các lỗi [BACKLOG] từ review.md vòng 2 (bản trước lưu ở backlog.v1.yaml). Không đổi ID/mã nào đã cấp.
+epics:
+  - id: EP-01
+    title: "Hoàn tiền đơn hàng"
+  - id: EP-02
+    title: "Thông báo và thời hạn xử lý"
+  - id: EP-03
+    title: "Tuân thủ, đối soát và bảo vệ dữ liệu"
+
+features:
+  - id: FT-01
+    epic: EP-01
+    title: "Yêu cầu hoàn tiền của khách"
+  - id: FT-02
+    epic: EP-01
+    title: "Duyệt yêu cầu hoàn tiền"
+  - id: FT-03
+    epic: EP-01
+    title: "Thực hiện hoàn tiền"
+  - id: FT-04
+    epic: EP-02
+    title: "Thông báo cho khách"
+  - id: FT-05
+    epic: EP-02
+    title: "Thời hạn xử lý"
+  - id: FT-06
+    epic: EP-03
+    title: "Lưu vết thao tác"
+  - id: FT-07
+    epic: EP-03
+    title: "Đối soát cuối ngày"
+  - id: FT-08
+    epic: EP-03
+    title: "Bảo vệ thông tin tài khoản ngân hàng"
+
+frs:
+  - id: FR-001
+    title: "Khách hàng gửi yêu cầu hoàn tiền toàn bộ đơn"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Điểm bắt đầu của quy trình hoàn tiền (S-003)"
+    rules: [BR-001, BR-006, BR-009, BR-010, BR-011, BR-012, BR-013, BR-014, BR-015, BR-020, BR-033]
+    depends_on: []
+    sources: [S-003, S-004, S-015, A-001, A-007, A-008, A-013, A-020, A-021, A-024]
+    status: draft
+  - id: FR-002
+    title: "Khách hàng cung cấp tài khoản ngân hàng khi gửi yêu cầu cho đơn COD"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Thiếu thông tin tài khoản thì không hoàn được đơn COD (S-009)"
+    rules: [BR-005, BR-016, BR-019]
+    depends_on: [FR-001]
+    sources: [S-009, S-011, A-010]
+    status: draft
+  - id: FR-003
+    title: "Khách hàng xem yêu cầu hoàn tiền và trạng thái xử lý"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Should
+    priority_reason: "Giúp khách hiểu kết quả và lý do từ chối (S-016)"
+    rules: [BR-007, BR-013, BR-018, BR-020, BR-024]
+    depends_on: [FR-001]
+    sources: [S-016, A-006, A-011, A-012, A-021]
+    status: draft
+  - id: FR-004
+    title: "Khách hàng hủy yêu cầu hoàn tiền chưa được CSKH xử lý"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Should
+    priority_reason: "Luồng phụ, không chặn việc hoàn tiền (A-014)"
+    rules: [BR-006, BR-013, BR-020, BR-025, BR-033]
+    depends_on: [FR-001]
+    sources: [S-010, A-014, A-018]
+    status: draft
+  - id: FR-005
+    title: "CSKH duyệt yêu cầu hoàn tiền"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Bước duyệt bắt buộc của quy trình (S-003)"
+    # BR-043 (Nhận xử lý) thêm theo review C6. BR-018 giữ: màn chi tiết của FR-005 hiển thị số tài khoản COD ở dạng che (FR-019 là NFR sở hữu việc mã hóa/che; FR-005 chỉ kiểm thử phần hiển thị).
+    rules: [BR-003, BR-006, BR-017, BR-018, BR-020, BR-021, BR-023, BR-033, BR-043]
+    depends_on: [FR-001]
+    # sources = hợp nguồn của rules (BR-043 chưa có src). A-017 không đưa vào: nguồn của BR-039 thuộc FR-015, ticket chỉ nhắc ở mục NFR.
+    sources: [S-003, S-007, S-010, A-003, A-005, A-006, A-010, A-012, A-015, A-018, A-023]
+    status: draft
+  - id: FR-006
+    title: "CSKH từ chối yêu cầu hoàn tiền kèm lý do"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Cần cho nhánh từ chối, bắt buộc có lý do (S-016)"
+    # BR-043 dùng chung thao tác "Nhận xử lý" và bộ câu chặn với FR-005 nên thêm FR-005 vào depends_on (FR-005 chỉ phụ thuộc FR-001, không tạo vòng).
+    # BR-018 giữ: màn chi tiết của FR-006 cũng hiển thị số tài khoản COD ở dạng che.
+    rules: [BR-006, BR-007, BR-018, BR-020, BR-021, BR-023, BR-024, BR-033, BR-043]
+    depends_on: [FR-001, FR-005]
+    sources: [S-003, S-010, S-016, A-005, A-006, A-011, A-012, A-015, A-018, A-023]
+    status: draft
+  - id: FR-007
+    title: "Quản lý CSKH duyệt yêu cầu hoàn tiền đơn lớn"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Kiểm soát bắt buộc với khoản hoàn lớn (S-007)"
+    # Không gán BR-043: BR-043 là thao tác của CSKH; BR-022 cho phép bất kỳ Quản lý CSKH nào duyệt. Nhu cầu "nhận xử lý" ở cấp Quản lý chưa có nguồn, xem open_items L-01.
+    rules: [BR-003, BR-006, BR-018, BR-020, BR-021, BR-022, BR-033]
+    depends_on: [FR-005]
+    sources: [S-007, S-010, A-003, A-004, A-005]
+    status: draft
+  - id: FR-008
+    title: "Quản lý CSKH từ chối yêu cầu hoàn tiền đơn lớn kèm lý do"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Cấp duyệt thứ hai phải từ chối được và nêu lý do (A-011)"
+    # Không gán BR-043, cùng lý do với FR-007.
+    rules: [BR-006, BR-007, BR-018, BR-020, BR-022, BR-024, BR-033]
+    depends_on: [FR-005]
+    sources: [S-007, S-010, S-016, A-004, A-005, A-011]
+    status: draft
+  - id: FR-009
+    title: "Kế toán hoàn tiền cho đơn thanh toán trực tuyến"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-03
+    priority: Must
+    priority_reason: "Kết quả chính mà khách nhận được (S-003)"
+    rules: [BR-005, BR-006, BR-015, BR-020, BR-026, BR-027, BR-033]
+    depends_on: [FR-005, FR-007]
+    sources: [S-003, S-009, A-005, A-008, A-009]
+    status: draft
+  - id: FR-010
+    title: "Kế toán xác nhận hoàn tiền bằng chuyển khoản cho đơn COD"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-03
+    priority: Must
+    priority_reason: "Đơn COD phải hoàn bằng chuyển khoản (S-009)"
+    rules: [BR-005, BR-006, BR-015, BR-018, BR-020, BR-026, BR-028, BR-033]
+    depends_on: [FR-002, FR-005, FR-007]
+    sources: [S-003, S-009, A-005, A-008, A-009, A-012]
+    status: draft
+  - id: FR-011
+    title: "Kế toán ghi nhận hoàn tiền lỗi và thực hiện lại"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-03
+    priority: Must
+    priority_reason: "Không có luồng này thì khoản hoàn lỗi bị kẹt (A-015)"
+    # BR-029 (ngoại lệ "Đã hoàn tiền" -> "Hoàn tiền lỗi") chỉ nằm ở FR-011, không còn tham chiếu từ BR-020.
+    rules: [BR-005, BR-006, BR-020, BR-029, BR-030, BR-033]
+    depends_on: [FR-009, FR-010]
+    sources: [S-009, A-009, A-015]
+    status: draft
+  - id: FR-012
+    title: "Khách hàng cập nhật tài khoản ngân hàng khi hoàn tiền lỗi do sai thông tin"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Điều kiện để thực hiện lại khoản hoàn bị sai tài khoản (A-015)"
+    rules: [BR-013, BR-016, BR-018, BR-019, BR-030]
+    depends_on: [FR-002, FR-011]
+    sources: [S-011, A-010, A-012, A-015]
+    status: draft
+  - id: FR-013
+    title: "Kế toán trả yêu cầu đã duyệt về CSKH kèm lý do"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-03
+    priority: Should
+    priority_reason: "Luồng ngoại lệ khi phát hiện sai sau duyệt (A-023)"
+    rules: [BR-006, BR-020, BR-026, BR-031, BR-032, BR-033]
+    depends_on: [FR-005, FR-007]
+    sources: [S-010, A-023]
+    status: draft
+  - id: FR-014
+    title: "Khách hàng nhận thông báo theo các mốc xử lý yêu cầu"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Yêu cầu trực tiếp từ nguồn (S-012)"
+    rules: [BR-007, BR-008, BR-024, BR-030, BR-037, BR-038]
+    depends_on: [FR-001, FR-006, FR-008, FR-009, FR-010, FR-011]
+    sources: [S-012, S-016, A-011, A-015, A-016]
+    status: draft
+  - id: FR-015
+    title: "Nhắc Quản lý CSKH khi bước xử lý quá hạn"
+    epic: EP-02
+    feature: FT-05
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Đo được yêu cầu xử lý nhanh, không chặn luồng chính (S-013)"
+    rules: [BR-039, BR-040, BR-041]
+    depends_on: [FR-005, FR-007, FR-009, FR-010]
+    sources: [S-013, A-017]
+    status: draft
+  - id: FR-016
+    title: "[NFR] Ghi và lưu giữ lưu vết mọi lần đổi trạng thái yêu cầu"
+    epic: EP-03
+    feature: FT-06
+    actor: SYSTEM
+    priority: Must
+    priority_reason: "Ràng buộc pháp lý (S-010)"
+    rules: [BR-006, BR-033, BR-034, BR-036]
+    depends_on: [FR-001]
+    sources: [S-010, S-017, A-018, A-019]
+    status: draft
+  - id: FR-017
+    title: "Tra cứu lưu vết của yêu cầu hoàn tiền"
+    epic: EP-03
+    feature: FT-06
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Phục vụ kiểm tra tuân thủ; việc ghi lưu vết đã có ở FR-016 (A-018)"
+    rules: [BR-034, BR-035, BR-036]
+    depends_on: [FR-016]
+    sources: [S-010, A-018, A-019]
+    status: draft
+  - id: FR-018
+    title: "Kế toán xem danh sách khoản hoàn trong ngày để đối soát"
+    epic: EP-03
+    feature: FT-07
+    actor: ACT-03
+    priority: Must
+    priority_reason: "Hoàn tiền phải đối soát được với sổ cuối ngày (S-014)"
+    rules: [BR-042]
+    depends_on: [FR-009, FR-010]
+    sources: [S-014, A-022]
+    status: draft
+  - id: FR-019
+    title: "[NFR] Mã hóa và che thông tin tài khoản ngân hàng theo vai trò"
+    epic: EP-03
+    feature: FT-08
+    actor: SYSTEM
+    priority: Must
+    priority_reason: "Ràng buộc pháp lý (S-011)"
+    rules: [BR-018, BR-019]
+    depends_on: [FR-002]
+    sources: [S-011, A-012]
+    status: draft
+
+business_rules:
+  - id: BR-001
+    text: "Mọi khách, kể cả khách VIP, chỉ được gửi yêu cầu hoàn tiền trong 7 ngày kể từ ngày giao, đúng chính sách đang đăng trên web"
+    src: [S-004, A-001]
+  - id: BR-002
+    text: "Khách VIP được áp dụng thời hạn 14 ngày (không áp dụng trong phase này)"
+    src: [S-005, A-001]
+    status: deprecated
+  - id: BR-003
+    text: "Yêu cầu có số tiền hoàn trên 5.000.000đ phải được Quản lý duyệt; đúng 5.000.000đ hoặc thấp hơn thì không cần"
+    src: [S-007, A-003]
+  - id: BR-004
+    text: "Ngưỡng rủi ro trên 3 triệu (đề xuất không được chọn)"
+    src: [S-008, A-003]
+    status: deprecated
+  - id: BR-005
+    text: "Hoàn tiền về đúng phương thức khách đã thanh toán; riêng đơn COD thì chuyển khoản"
+    src: [S-009]
+  - id: BR-006
+    text: "Mọi thao tác duyệt/từ chối phải lưu vết"
+    src: [S-010]
+  - id: BR-007
+    text: "Từ chối phải có lý do để khách hiểu"
+    src: [S-016]
+  - id: BR-008
+    text: "Khách phải nhận được thông báo về yêu cầu hoàn tiền"
+    src: [S-012]
+  - id: BR-009
+    text: "Chỉ đơn đã giao, còn trong thời hạn hoàn và chưa từng được hoàn tiền mới được gửi yêu cầu"
+    src: [A-007]
+  - id: BR-010
+    text: "Mỗi đơn có tối đa một yêu cầu đang xử lý. [ASSUMPTION] Yêu cầu ở trạng thái 'Hoàn tiền lỗi' vẫn tính là đang xử lý"
+    src: [A-007, A-015]
+  - id: BR-011
+    text: "Sau khi bị từ chối, khách được gửi yêu cầu mới cho cùng đơn nếu còn trong thời hạn hoàn; không có luồng khiếu nại riêng"
+    src: [A-013]
+  - id: BR-012
+    text: "Thời hạn tính theo ngày lịch, giờ Việt Nam: ngày giao (theo xác nhận giao hàng thành công) là ngày 0, hết hạn lúc 23:59 ngày thứ 7"
+    src: [A-020]
+  - id: BR-013
+    text: "Khách gửi và thao tác yêu cầu qua web hoặc ứng dụng, phải đăng nhập và là chủ đơn; CSKH không gửi thay. [ASSUMPTION] Áp dụng cả cho xem, hủy và cập nhật tài khoản"
+    src: [S-003, A-021]
+  - id: BR-014
+    text: "Chỉ hoàn toàn bộ đơn; khách không chọn được sản phẩm hoặc số tiền"
+    src: [S-015, A-024]
+  - id: BR-015
+    text: "Số tiền hoàn bằng số tiền khách thực trả cho đơn (gồm phí vận chuyển, đã trừ giảm giá), đơn vị VND, không có phần lẻ; mã giảm giá và điểm thưởng không được trả lại"
+    src: [A-008]
+  - id: BR-016
+    text: "Đơn COD bắt buộc nhập tên ngân hàng, số tài khoản, tên chủ tài khoản; tên chủ tài khoản không bắt buộc trùng tên khách"
+    src: [A-010]
+  - id: BR-017
+    text: "CSKH thấy cảnh báo khi tên chủ tài khoản khác tên khách"
+    src: [A-010]
+  - id: BR-018
+    text: "Chỉ Kế toán xem đầy đủ số tài khoản khi thực hiện hoàn; CSKH, Quản lý và khách (sau khi đã gửi) chỉ thấy vài số cuối (số chữ số chưa xác định, xem open_items)"
+    src: [A-012]
+  - id: BR-019
+    text: "Thông tin tài khoản ngân hàng của khách phải được mã hóa theo quy định (văn bản quy định chưa được Pháp chế xác nhận)"
+    src: [S-011, A-012]
+  # BR-020 sửa ở v2 (cùng mã, cùng ý nghĩa): bỏ tham chiếu "xem ngoại lệ ở BR-029" để BR tự đủ nghĩa. Ngoại lệ chỉ nằm ở BR-029 (FR-011).
+  # src: A-006 là danh sách trạng thái và trạng thái cuối; A-015 thêm trạng thái "Hoàn tiền lỗi". Hai đáp án mâu thuẫn nhau về "Đã hoàn tiền", xem open_items Q-006/Q-015.
+  - id: BR-020
+    text: "Trạng thái: Chờ CSKH duyệt, Chờ quản lý duyệt (đơn lớn), Chờ hoàn tiền, Đã hoàn tiền, Hoàn tiền lỗi, Bị từ chối, Khách đã hủy. Trạng thái cuối: Đã hoàn tiền, Bị từ chối, Khách đã hủy"
+    src: [A-006, A-015]
+  - id: BR-021
+    text: "Đơn lớn duyệt hai cấp: CSKH đồng ý thì chuyển Quản lý, chỉ sau khi Quản lý duyệt mới chuyển Kế toán. CSKH từ chối thì kết thúc. Đơn không lớn được CSKH duyệt thì chuyển thẳng Kế toán"
+    src: [S-003, A-005]
+  - id: BR-022
+    text: "Quản lý duyệt đơn lớn là Quản lý CSKH; người bất kỳ giữ vai trò này đều được duyệt. Quyền từ chối ở bước này cũng thuộc Quản lý CSKH"
+    src: [A-004, A-011]
+  - id: BR-023
+    text: "Bước duyệt đầu tiên do người giữ vai trò CSKH thực hiện"
+    src: [S-003, A-005]
+  - id: BR-024
+    text: "CSKH và Quản lý được từ chối; bắt buộc chọn một lý do từ danh sách cố định do CSKH cung cấp, có thể ghi thêm diễn giải; khách thấy lý do và diễn giải trong thông báo và trên trang yêu cầu"
+    src: [A-011]
+  - id: BR-025
+    text: "Khách chỉ được hủy khi yêu cầu chưa được CSKH xử lý; đã duyệt thì không hủy được"
+    src: [A-014]
+  - id: BR-026
+    text: "Kế toán chỉ hoàn tiền cho yêu cầu đã qua đủ các cấp duyệt"
+    src: [S-003, A-005]
+  - id: BR-027
+    text: "Với thanh toán trực tuyến, khi Kế toán xác nhận thì hệ thống tự hoàn về đúng phương thức đã thanh toán"
+    src: [A-009]
+  - id: BR-028
+    text: "Với đơn COD, Kế toán chuyển khoản bên ngoài hệ thống rồi xác nhận 'đã hoàn' kèm mã giao dịch chuyển khoản"
+    src: [A-009]
+  - id: BR-029
+    text: "Hoàn thất bại hoặc chuyển khoản bị trả lại thì yêu cầu chuyển sang 'Hoàn tiền lỗi', Kế toán ghi nguyên nhân và thực hiện lại. [ASSUMPTION] Được chuyển từ 'Đã hoàn tiền' sang 'Hoàn tiền lỗi' khi chuyển khoản bị trả lại sau khi đã xác nhận"
+    src: [A-015]
+  - id: BR-030
+    text: "Nếu lỗi do sai thông tin tài khoản thì thông báo khách cập nhật lại, sau đó Kế toán mới thực hiện lại"
+    src: [A-015]
+  - id: BR-031
+    text: "Kế toán được trả yêu cầu đã duyệt về CSKH kèm lý do, không từ chối trực tiếp với khách; thao tác này được lưu vết"
+    src: [A-023]
+  - id: BR-032
+    text: "[ASSUMPTION] Yêu cầu bị trả về chuyển sang 'Chờ CSKH duyệt', đi lại đủ các cấp duyệt và khách không được hủy"
+    src: [A-023, A-014, A-005]
+  - id: BR-033
+    text: "Mỗi lần đổi trạng thái (gửi, duyệt, từ chối, hủy, hoàn tiền, trả về, lỗi) ghi: người thực hiện, vai trò, thời điểm, trạng thái trước/sau, lý do (nếu có)"
+    src: [A-018, A-023]
+  - id: BR-034
+    text: "Không ai được sửa hoặc xóa lưu vết"
+    src: [A-018]
+  - id: BR-035
+    text: "Chỉ Quản lý, Kế toán và Pháp chế được xem lưu vết"
+    src: [A-018]
+  - id: BR-036
+    text: "Lưu vết được giữ 5 năm. [ASSUMPTION] Tính từ thời điểm ghi từng bản ghi"
+    src: [A-019]
+  - id: BR-037
+    text: "Gửi thông báo khi: gửi yêu cầu thành công, bị từ chối (kèm lý do), được duyệt, đã hoàn tiền. [ASSUMPTION] 'Được duyệt' là sau cấp duyệt cuối cùng"
+    src: [A-016, A-005]
+  - id: BR-038
+    text: "Thông báo gửi qua cả email và thông báo trong ứng dụng mua sắm của công ty (nếu khách có cài)"
+    src: [S-012, A-016]
+  - id: BR-039
+    text: "Thời hạn xử lý: CSKH duyệt trong 1 ngày làm việc, Quản lý duyệt trong 1 ngày làm việc, Kế toán hoàn trong 3 ngày làm việc"
+    src: [S-013, A-017]
+  - id: BR-040
+    text: "Quá hạn bước nào cũng nhắc Quản lý CSKH; không tự động duyệt"
+    src: [A-017]
+  - id: BR-041
+    text: "[ASSUMPTION] Thời hạn tính từ lúc yêu cầu vào bước đó; ngày làm việc là thứ Hai đến thứ Sáu, trừ ngày lễ Việt Nam"
+    src: [A-017]
+  - id: BR-042
+    text: "Kế toán xem được danh sách khoản đã hoàn trong ngày (00:00-23:59 giờ Việt Nam) gồm mã yêu cầu, mã đơn, số tiền, phương thức hoàn, mã giao dịch, thời điểm hoàn, người thực hiện"
+    src: [S-014, A-022]
+  # BR-043 mới (v2): quy tắc phát sinh cho thao tác "Nhận xử lý" của CSKH. Chưa có đáp án nào trả lời L-01 nên src rỗng; xem open_items L-01.
+  - id: BR-043
+    text: "[ASSUMPTION] CSKH phải chọn 'Nhận xử lý' trước khi duyệt hoặc từ chối một yêu cầu ở 'Chờ CSKH duyệt'; nhận xử lý khóa yêu cầu cho riêng người đó (không đổi trạng thái, mỗi yêu cầu tối đa một người xử lý tại một thời điểm); CSKH khác thấy yêu cầu đang có người xử lý và không duyệt hoặc từ chối được"
+    src: []
+
+out_of_scope:
+  - text: "Hoàn tiền một phần (chọn sản phẩm hoặc số tiền)"
+    src: [S-015, A-024]
+  - text: "Thời hạn 14 ngày cho khách VIP và tiêu chí xác định khách VIP"
+    src: [S-005, S-006, A-001, A-002]
+  - text: "Luồng khiếu nại quyết định từ chối"
+    src: [A-013]
+  - text: "CSKH gửi yêu cầu thay khách; khách không đăng nhập gửi yêu cầu"
+    src: [A-021]
+  - text: "Hoàn tiền cho đơn chưa giao hoặc đã hủy"
+    src: [A-007]
+
+open_items:            # câu Loại V chưa có giá trị, và các điểm còn hở sau khi chấp nhận gợi ý
+  - question: L-03
+    note: "Giới hạn số yêu cầu một khách được gửi trong một khoảng thời gian chưa có giá trị (Loại V, chưa trả lời)"
+    affects: [FR-001]
+  - question: Q-012
+    note: "Chưa xác định số chữ số cuối được hiển thị và văn bản quy định mã hóa áp dụng"
+    affects: [FR-003, FR-005, FR-006, FR-007, FR-019]
+  - question: Q-011
+    note: "Danh sách lý do từ chối cố định chưa được CSKH cung cấp"
+    affects: [FR-006, FR-008]
+  - question: Q-015
+    note: "A-006 coi 'Đã hoàn tiền' là trạng thái cuối, nhưng chuyển khoản COD có thể bị trả lại sau khi đã xác nhận (A-009, A-015); cần xác nhận giả định ở BR-029 và cách ghi nhận khi đối soát"
+    affects: [FR-010, FR-011, FR-018]
+  - question: Q-006/Q-015
+    note: "Mâu thuẫn A-006/A-015 vẫn chờ xác nhận: A-006 nói 'Đã hoàn tiền' là trạng thái cuối, A-015 (kèm BR-029) cho phép chuyển từ 'Đã hoàn tiền' sang 'Hoàn tiền lỗi'. BR-020 giữ theo A-006 và không còn tham chiếu BR-029; các FR dùng BR-020 để chặn thao tác theo trạng thái (FR-005, FR-006) cần chốt có chặn 'Đã hoàn tiền' hay không"
+    affects: [FR-005, FR-006, FR-011]
+  - question: Q-023
+    note: "Chưa rõ trạng thái và các cấp duyệt lại khi Kế toán trả yêu cầu về (BR-032 là giả định); cũng chưa rõ người xử lý (BR-043) có được giữ hoặc nhả khi yêu cầu bị trả về hoặc sau khi duyệt xong"
+    affects: [FR-005, FR-006, FR-013]
+  - question: Q-017
+    note: "Chưa chốt mốc bắt đầu tính hạn và định nghĩa ngày làm việc (BR-041 là giả định)"
+    affects: [FR-015]
+  - question: L-01
+    note: "BR-043 là giả định, src rỗng vì chưa có đáp án nào về phân công hoặc xử lý trùng (L-01 chưa được trả lời). Còn hở: cách nhả yêu cầu khi CSKH nhận rồi không duyệt; 'Nhận xử lý' có tính là 'được CSKH xử lý' theo BR-025 (khách hủy) không; có lưu vết thao tác này không; Quản lý (FR-007, FR-008) có cần nhận xử lý không; quyết định tách FR riêng cho 'Nhận xử lý' hay không"
+    affects: [FR-004, FR-005, FR-006, FR-007, FR-008]

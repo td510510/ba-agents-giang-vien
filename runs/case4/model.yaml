@@ -1,0 +1,262 @@
+actors:
+  - id: ACT-01
+    name: "Ban giám đốc (người đưa yêu cầu)"
+    src: [S-001]
+  - id: ACT-02
+    name: "Quản lý (người xem báo cáo hoàn tiền; chưa rõ có trùng 'Quản lý CSKH' trong glossary không)"
+    src: [S-002, S-006]
+  - id: ACT-03
+    name: "Khách hàng (chủ thể dữ liệu, có thể yêu cầu xóa dữ liệu)"
+    src: [S-012, S-013]
+  - id: ACT-04
+    name: "Người dùng có quyền xem (vai trò/quyền chưa xác định)"
+    src: [S-014]
+    vague: true
+  - id: ACT-05
+    name: "Hệ thống báo cáo hoàn tiền (hệ thống đích)"
+    src: [S-002, S-010]
+    kind: assumption
+    confidence: low
+
+goals:
+  - id: G-01
+    actor: ACT-02
+    text: "Có màn hình báo cáo hoàn tiền cho quản lý"
+    src: [S-002]
+  - id: G-02
+    actor: ACT-02
+    text: "Quản lý có thể xem tất cả"
+    src: [S-006]
+    vague: true
+  - id: G-03
+    actor: ACT-02
+    text: "Lọc theo nhiều tiêu chí"
+    src: [S-007]
+    vague: true
+  - id: G-04
+    actor: ACT-02
+    text: "Xuất file"
+    src: [S-008]
+    vague: true
+  - id: G-05
+    actor: ACT-01
+    text: "Dữ liệu khách hàng lưu vĩnh viễn để tiện phân tích"
+    src: [S-012]
+  - id: G-06
+    actor: ACT-03
+    text: "Yêu cầu xóa dữ liệu cá nhân của mình"
+    src: [S-013]
+
+processes:
+  - id: PR-01
+    text: "Quy trình xử lý yêu cầu xóa dữ liệu của khách: khách yêu cầu xóa -> xóa trong vòng 24 giờ. Nguồn chỉ nêu điều kiện đầu và hạn, không nêu các bước xác minh/phạm vi."
+    src: [S-013]
+    kind: assumption
+    confidence: low
+
+entities:
+  - id: E-01
+    name: "Báo cáo hoàn tiền"
+    attributes: []
+    note: "Chưa nêu thuộc tính/cột/chỉ số nào"
+    src: [S-002]
+  - id: E-02
+    name: "Dữ liệu khách hàng"
+    attributes: []
+    note: "Chưa nêu trường dữ liệu cụ thể"
+    src: [S-012, S-013]
+  - id: E-03
+    name: "Tiêu chí lọc"
+    attributes: []
+    note: "Chưa liệt kê tiêu chí nào"
+    src: [S-007]
+    vague: true
+  - id: E-04
+    name: "File xuất"
+    attributes: []
+    note: "Chưa nêu định dạng"
+    src: [S-008]
+    vague: true
+
+rules:
+  - id: BR-001
+    text: "Khi khách yêu cầu xóa dữ liệu thì xóa ngay trong vòng 24 giờ"
+    src: [S-013]
+    kind: stated
+    confidence: high
+  - id: BR-002
+    text: "Dữ liệu khách hàng thì lưu vĩnh viễn để tiện phân tích"
+    src: [S-012]
+    kind: stated
+    confidence: high
+  - id: BR-003
+    text: "Chỉ ai có quyền mới được xem"
+    src: [S-014]
+    kind: stated
+    confidence: medium
+    vague: true
+  - id: BR-004
+    text: "Quản lý có thể xem tất cả"
+    src: [S-006]
+    kind: stated
+    confidence: medium
+    vague: true
+  - id: BR-005
+    text: "Báo cáo cập nhật real-time, nhưng chỉ cần cuối ngày là được"
+    src: [S-015]
+    kind: stated
+    confidence: low
+    vague: true
+
+nfr:
+  - id: NFR-01
+    category: performance
+    text: "load dưới 1 giây"
+    metric: "1 giây (chưa rõ đối tượng đo: màn hình nào, percentile, dữ liệu bao nhiêu, điều kiện tải)"
+    src: [S-004]
+  - id: NFR-02
+    category: performance
+    text: "Cần dùng Redis cache cho nhanh"
+    metric: "chưa có số đo cho 'nhanh'"
+    src: [S-003]
+    vague: true
+  - id: NFR-03
+    category: usability
+    text: "giao diện phải thân thiện và dễ dàng dùng"
+    metric: "chưa có số đo"
+    src: [S-005]
+    vague: true
+  - id: NFR-04
+    category: security
+    text: "Hệ thống phải bảo mật"
+    metric: "chưa có số đo/tiêu chuẩn"
+    src: [S-010]
+    vague: true
+  - id: NFR-05
+    category: scalability
+    text: "đáp ứng được lượng người dùng lớn"
+    metric: "chưa có số đo"
+    src: [S-011]
+    vague: true
+  - id: NFR-06
+    category: security
+    text: "Kiểm soát truy cập: chỉ ai có quyền mới được xem"
+    metric: "chưa nêu vai trò/quyền"
+    src: [S-014]
+    vague: true
+  - id: NFR-07
+    category: compliance
+    text: "Xóa dữ liệu theo yêu cầu khách trong 24 giờ (có khả năng liên quan quy định bảo vệ dữ liệu cá nhân; nguồn không nêu luật)"
+    metric: "24 giờ"
+    src: [S-013]
+  - id: NFR-08
+    category: data-freshness
+    text: "Báo cáo cập nhật real-time / cuối ngày"
+    metric: "mâu thuẫn, chưa chốt độ trễ"
+    src: [S-015]
+    vague: true
+
+constraints:
+  - id: CON-01
+    type: technical
+    text: "Cần dùng Redis cache (giải pháp kỹ thuật do nguồn bắt buộc)"
+    src: [S-003]
+  - id: CON-02
+    type: legal
+    text: "Hạn xóa dữ liệu theo yêu cầu khách: 24 giờ"
+    src: [S-013]
+  - id: CON-03
+    type: time_budget
+    text: "Không có nguồn nêu thời hạn hoặc ngân sách"
+    src: []
+    kind: assumption
+    confidence: low
+
+assumptions:
+  - id: AS-01
+    text: "'Quản lý' trong S-002/S-006 được giả định là vai trò quản lý hoàn tiền (có thể là Quản lý CSKH); chưa xác nhận"
+    src: [S-002, S-006]
+    kind: assumption
+    confidence: low
+  - id: AS-02
+    text: "'tất cả' (S-006) được giả định là tất cả yêu cầu hoàn tiền; chưa rõ phạm vi (dữ liệu, thời gian, bộ phận)"
+    src: [S-006]
+    kind: assumption
+    confidence: low
+  - id: AS-03
+    text: "'load dưới 1 giây' (S-004) được giả định áp dụng cho màn hình báo cáo hoàn tiền"
+    src: [S-004]
+    kind: assumption
+    confidence: low
+  - id: AS-04
+    text: "'Chỉ ai có quyền mới được xem' (S-014) được giả định áp dụng cho báo cáo hoàn tiền"
+    src: [S-014]
+    kind: assumption
+    confidence: low
+  - id: AS-05
+    text: "'Dữ liệu khách hàng' (S-012/S-013) được giả định gồm cả dữ liệu hiển thị trong báo cáo hoàn tiền; chưa xác nhận"
+    src: [S-012, S-013]
+    kind: assumption
+    confidence: low
+
+conflicts:
+  - id: CF-01
+    a: S-012
+    b: S-013
+    note: "Lưu vĩnh viễn dữ liệu khách hàng vs xóa trong 24 giờ khi khách yêu cầu (chưa rõ ngoại lệ)"
+  - id: CF-02
+    a: S-015
+    b: S-015
+    note: "Nội bộ một nguồn: 'real-time' vs 'chỉ cần cuối ngày là được'"
+  - id: CF-03
+    a: S-003
+    b: S-004
+    note: "Không mâu thuẫn trực tiếp nhưng S-003 áp đặt giải pháp (Redis) trong khi S-004 là yêu cầu hiệu năng; nếu dữ liệu cache lệch với S-015 (real-time) cần làm rõ. Ghi nhận để Gap Hunter xem xét."
+  - id: CF-04
+    a: S-004
+    b: S-015
+    note: "Tải dưới 1 giây và/hoặc cache (S-003) vs cập nhật real-time (S-015): độ tươi dữ liệu chưa rõ"
+
+terms:
+  - id: T-01
+    term: "Báo cáo hoàn tiền"
+    note: "Chưa có trong glossary; nội dung báo cáo chưa định nghĩa"
+    src: [S-002]
+  - id: T-02
+    term: "Quản lý"
+    note: "Glossary chỉ có 'Quản lý CSKH' (duyệt yêu cầu vượt ngưỡng); chưa rõ có trùng không"
+    src: [S-002, S-006]
+  - id: T-03
+    term: "tất cả"
+    note: "Phạm vi mơ hồ"
+    src: [S-006]
+    vague: true
+  - id: T-04
+    term: "nhiều tiêu chí"
+    note: "Chưa liệt kê"
+    src: [S-007]
+    vague: true
+  - id: T-05
+    term: "xuất file"
+    note: "Chưa rõ định dạng"
+    src: [S-008]
+    vague: true
+  - id: T-06
+    term: "v.v."
+    note: "Ngụ ý còn yêu cầu chưa nêu; không thể trích"
+    src: [S-009]
+    vague: true
+  - id: T-07
+    term: "nhanh / thân thiện / dễ dàng dùng / bảo mật / lượng người dùng lớn / vĩnh viễn / real-time / cuối ngày"
+    note: "Từ mơ hồ cần định lượng"
+    src: [S-003, S-005, S-010, S-011, S-012, S-015]
+    vague: true
+  - id: T-08
+    term: "xóa ngay"
+    note: "Mâu thuẫn nhẹ với '24 giờ'; 'xóa' là xóa cứng hay ẩn danh chưa rõ"
+    src: [S-013]
+    vague: true
+  - id: T-09
+    term: "Redis cache"
+    note: "Giải pháp kỹ thuật do nguồn bắt buộc"
+    src: [S-003]

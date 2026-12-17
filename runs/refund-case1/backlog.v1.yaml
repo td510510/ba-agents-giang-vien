@@ -1,0 +1,343 @@
+# LƯU Ý: answers.md là GIẢ ĐỊNH ĐỂ TEST PIPELINE, không phải quyết định nghiệp vụ; backlog này (mọi nguồn A-xxx) không được đưa vào dự án thật.
+epics:
+  - id: EP-01
+    title: "Gửi và theo dõi yêu cầu hoàn tiền"
+  - id: EP-02
+    title: "Xử lý và phê duyệt yêu cầu hoàn tiền"
+  - id: EP-03
+    title: "Chi trả và thông báo cho khách"
+  - id: EP-04
+    title: "Truy vết và bảo vệ dữ liệu"
+
+features:
+  - id: FT-01
+    epic: EP-01
+    title: "Khách gửi yêu cầu hoàn tiền"
+  - id: FT-02
+    epic: EP-01
+    title: "Khách theo dõi và hủy yêu cầu"
+  - id: FT-03
+    epic: EP-01
+    title: "Yêu cầu qua hotline và yêu cầu nhập tay cũ"
+  - id: FT-04
+    epic: EP-02
+    title: "CSKH tiếp nhận và quyết định"
+  - id: FT-05
+    epic: EP-02
+    title: "Quản lý CSKH duyệt đơn lớn"
+  - id: FT-06
+    epic: EP-02
+    title: "Theo dõi thời hạn xử lý"
+  - id: FT-07
+    epic: EP-03
+    title: "Chi trả tiền hoàn"
+  - id: FT-08
+    epic: EP-03
+    title: "Thông báo cho khách"
+  - id: FT-09
+    epic: EP-04
+    title: "Lịch sử thao tác"
+  - id: FT-10
+    epic: EP-04
+    title: "Bảo vệ và lưu giữ dữ liệu"
+
+frs:
+  - id: FR-001
+    title: "Hệ thống tính số tiền hoàn theo sản phẩm và số lượng được chọn"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Số tiền này quyết định khoản chi trả và ngưỡng đơn lớn (A-001, A-018)"
+    rules: [BR-005]
+    depends_on: []
+    sources: [S-007, A-001, A-004, A-018]
+    status: draft
+  - id: FR-002
+    title: "Khách hàng gửi yêu cầu hoàn tiền từ trang chi tiết đơn hàng"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Mục tiêu chính của dự án (S-001, S-004)"
+    rules: [BR-001, BR-002, BR-003]
+    depends_on: [FR-001]
+    sources: [S-001, S-004, S-005, S-006, S-007, A-004, A-006, A-007, A-008, A-009, A-013, A-015, A-024, A-026, A-028]
+    status: draft
+  - id: FR-003
+    title: "Khách hàng đính kèm ảnh bằng chứng vào yêu cầu"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Ảnh là bắt buộc với lý do Hàng lỗi và Sai mô tả (A-014)"
+    rules: [BR-003]
+    depends_on: [FR-002]
+    sources: [S-007, A-013, A-014, A-025]
+    status: draft
+  - id: FR-004
+    title: "Khách hàng cung cấp tài khoản ngân hàng cho đơn thanh toán khi nhận hàng"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Không có tài khoản thì không hoàn được tiền cho đơn thanh toán khi nhận hàng (A-005)"
+    rules: []
+    depends_on: [FR-002]
+    sources: [A-005]
+    status: draft
+  - id: FR-005
+    title: "Khách hàng xem lý do đơn không đủ điều kiện gửi yêu cầu"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-01
+    priority: Should
+    priority_reason: "Giảm cuộc gọi hỏi lý do, hỗ trợ mục tiêu giảm tải hotline (S-003, A-022)"
+    rules: [BR-001, BR-002]
+    depends_on: [FR-002]
+    sources: [S-003, S-004, S-005, S-006, A-006, A-007, A-022]
+    status: draft
+  - id: FR-006
+    title: "Khách hàng xem trạng thái và nội dung yêu cầu đã gửi"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Kênh cập nhật kết quả trên trang chi tiết đơn đã được chọn (A-012, A-009)"
+    rules: [BR-006]
+    depends_on: [FR-002]
+    sources: [S-004, S-011, A-009, A-012, A-020, A-022]
+    status: draft
+  - id: FR-007
+    title: "Khách hàng tự hủy yêu cầu đang ở trạng thái Mới"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-01
+    priority: Should
+    priority_reason: "Luồng phụ, không chặn việc gửi và xử lý yêu cầu (A-008)"
+    rules: [BR-002]
+    depends_on: [FR-002, FR-006]
+    sources: [S-006, A-008, A-009]
+    status: draft
+  - id: FR-008
+    title: "CSKH tạo yêu cầu hoàn tiền thay khách gọi hotline"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Hotline vẫn nhận yêu cầu và phải áp dụng chung quy tắc trên cùng hệ thống (A-015)"
+    rules: [BR-001, BR-002, BR-003]
+    depends_on: [FR-002]
+    sources: [S-003, A-015]
+    status: draft
+  - id: FR-009
+    title: "Hệ thống tính yêu cầu nhập tay trước ngày ra mắt là yêu cầu đã có của đơn"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Ngăn gửi trùng và hoàn tiền hai lần cho đơn cũ (S-006, A-023)"
+    rules: [BR-002]
+    depends_on: [FR-002, FR-006]
+    sources: [S-003, S-006, A-023]
+    status: draft
+  - id: FR-010
+    title: "CSKH và Quản lý CSKH xem danh sách chung và chi tiết yêu cầu"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Điều kiện để xử lý yêu cầu khách gửi (S-008)"
+    rules: [BR-004]
+    depends_on: [FR-002]
+    sources: [S-008, A-016, A-017, A-019]
+    status: draft
+  - id: FR-011
+    title: "CSKH nhận xử lý một yêu cầu"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Ngăn hai người xử lý trùng một yêu cầu (A-017)"
+    rules: [BR-004]
+    depends_on: [FR-010]
+    sources: [S-008, A-009, A-017]
+    status: draft
+  - id: FR-012
+    title: "CSKH chấp thuận yêu cầu, đơn lớn được chuyển Quản lý CSKH"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Bước quyết định bắt buộc trước khi chi trả (S-008, S-009)"
+    rules: [BR-004, BR-005]
+    depends_on: [FR-011]
+    sources: [S-008, S-009, A-001, A-002, A-003, A-004, A-009, A-027]
+    status: draft
+  - id: FR-013
+    title: "CSKH từ chối yêu cầu kèm lý do"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Một trong hai kết quả xử lý bắt buộc phải có (A-003)"
+    rules: [BR-004]
+    depends_on: [FR-011]
+    sources: [S-008, A-002, A-003, A-009, A-024, A-027]
+    status: draft
+  - id: FR-014
+    title: "Quản lý CSKH chấp thuận yêu cầu đơn lớn"
+    epic: EP-02
+    feature: FT-05
+    actor: ACT-03
+    priority: Must
+    priority_reason: "Quy định bắt buộc quản lý duyệt đơn lớn (S-009)"
+    rules: [BR-005]
+    depends_on: [FR-012]
+    sources: [S-009, A-001, A-002, A-003, A-009, A-016, A-027]
+    status: draft
+  - id: FR-015
+    title: "Quản lý CSKH từ chối yêu cầu đơn lớn kèm lý do"
+    epic: EP-02
+    feature: FT-05
+    actor: ACT-03
+    priority: Must
+    priority_reason: "Quyết định của quản lý là quyết định cuối với đơn lớn (A-002)"
+    rules: [BR-005]
+    depends_on: [FR-012]
+    sources: [S-009, A-002, A-003, A-009, A-016, A-024, A-027]
+    status: draft
+  - id: FR-016
+    title: "Hệ thống nhắc Trưởng CSKH khi yêu cầu quá hạn quyết định"
+    epic: EP-02
+    feature: FT-06
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Giữ thời hạn xử lý; luồng duyệt vẫn chạy được khi chưa có nhắc (S-010, A-011)"
+    rules: [BR-004, BR-005]
+    depends_on: [FR-002, FR-012]
+    sources: [S-010, A-011]
+    status: draft
+  - id: FR-017
+    title: "Hoàn tiền về phương thức thanh toán ban đầu và ghi nhận Đã hoàn tiền"
+    epic: EP-03
+    feature: FT-07
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Khách chỉ nhận được giá trị khi tiền được trả (A-005)"
+    rules: []
+    depends_on: [FR-012, FR-014]
+    sources: [A-005, A-009, A-011, A-018]
+    status: draft
+  - id: FR-018
+    title: "Hoàn tiền chuyển khoản cho đơn thanh toán khi nhận hàng và ghi nhận Đã hoàn tiền"
+    epic: EP-03
+    feature: FT-07
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Đơn thanh toán khi nhận hàng cần luồng chi trả riêng (A-005)"
+    rules: []
+    depends_on: [FR-004, FR-012, FR-014]
+    sources: [A-005, A-009, A-011, A-018]
+    status: draft
+  - id: FR-019
+    title: "Chuyển CSKH xử lý tay khi trả tiền thất bại"
+    epic: EP-03
+    feature: FT-07
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Tránh khoản hoàn đã duyệt bị bỏ sót (A-005)"
+    rules: []
+    depends_on: [FR-017, FR-018]
+    sources: [A-005, A-009]
+    status: draft
+  - id: FR-020
+    title: "Thông báo cho khách khi yêu cầu được tiếp nhận"
+    epic: EP-03
+    feature: FT-08
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Mốc bổ sung ngoài yêu cầu gốc về báo kết quả (S-011, A-012)"
+    rules: []
+    depends_on: [FR-002]
+    sources: [A-012]
+    status: draft
+  - id: FR-021
+    title: "Thông báo cho khách kết quả duyệt hoặc từ chối"
+    epic: EP-03
+    feature: FT-08
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Yêu cầu nêu trực tiếp trong nguồn (S-011)"
+    rules: [BR-006]
+    depends_on: [FR-012, FR-013, FR-014, FR-015]
+    sources: [S-011, A-003, A-012]
+    status: draft
+  - id: FR-022
+    title: "Thông báo cho khách khi tiền đã được hoàn"
+    epic: EP-03
+    feature: FT-08
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Mốc bổ sung, trạng thái vẫn xem được trên trang đơn hàng (A-012)"
+    rules: []
+    depends_on: [FR-017, FR-018]
+    sources: [A-012]
+    status: draft
+  - id: FR-023
+    title: "Ghi và xem lịch sử thao tác trên yêu cầu"
+    epic: EP-04
+    feature: FT-09
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Truy vết quyết định liên quan tiền khi có khiếu nại (A-020)"
+    rules: []
+    depends_on: [FR-002]
+    sources: [A-020]
+    status: draft
+  - id: FR-024
+    title: "NFR: Che số tài khoản và thẻ, chỉ hiện 4 số cuối"
+    epic: EP-04
+    feature: FT-10
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Bảo vệ dữ liệu cá nhân và tài chính của khách (A-019)"
+    rules: []
+    depends_on: [FR-004, FR-010]
+    sources: [A-019]
+    status: draft
+  - id: FR-025
+    title: "NFR: Lưu dữ liệu yêu cầu 5 năm rồi ẩn danh"
+    epic: EP-04
+    feature: FT-10
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Bắt buộc theo đáp án nhưng việc ẩn danh chỉ đến hạn sau 5 năm (A-021)"
+    rules: []
+    depends_on: [FR-003, FR-023]
+    sources: [A-019, A-021]
+    status: draft
+
+out_of_scope:
+  - text: "Yêu cầu khách bổ sung thông tin trong bước duyệt"
+    src: [A-003]
+  - text: "CSKH hoặc Quản lý CSKH sửa số tiền hoàn"
+    src: [A-004]
+  - text: "Loại trừ hoàn tiền theo nhóm sản phẩm"
+    src: [A-006]
+  - text: "Khách sửa yêu cầu sau khi gửi; gửi lại sau khi bị từ chối hoặc đã hủy"
+    src: [S-006, A-008]
+  - text: "Luồng trả hàng và thu hồi hàng"
+    src: [A-010]
+  - text: "CSKH tự thêm hoặc bớt lý do hoàn tiền"
+    src: [S-007, A-013]
+  - text: "Khách không đăng nhập gửi yêu cầu"
+    src: [A-015]
+  - text: "Cơ chế ủy quyền duyệt khi quản lý vắng mặt"
+    src: [A-016]
+  - text: "Trả lại mã khuyến mãi đã dùng"
+    src: [A-018]
+  - text: "Đổi quyết định sau khi đã chấp thuận hoặc từ chối"
+    src: [A-027]
+
+open_items: []           # cả 5 câu Loại V (Q-001, Q-011, Q-021, Q-024, Q-025) đều đã có giá trị giả định

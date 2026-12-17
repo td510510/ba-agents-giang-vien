@@ -1,0 +1,273 @@
+actors:
+  - id: ACT-01
+    name: Khách hàng
+    src: [S-003, S-004, S-012]
+  - id: ACT-02
+    name: CSKH
+    note: "Lan (CSKH) tham dự họp"
+    src: [S-002, S-003]
+  - id: ACT-03
+    name: Kế toán
+    note: "Minh (Kế toán) tham dự họp"
+    src: [S-002, S-003, S-014]
+  - id: ACT-04
+    name: Quản lý
+    note: "Nguồn chỉ nói 'quản lý', chưa rõ là quản lý bộ phận nào (xem AS-01)"
+    src: [S-007]
+  - id: ACT-05
+    name: Khách VIP
+    note: "Nhóm khách được nhắc trong ý kiến về thời hạn hoàn tiền; chưa có định nghĩa"
+    src: [S-005]
+
+goals:
+  - id: G-01
+    actor: ACT-01
+    text: "Tự gửi yêu cầu hoàn tiền"
+    src: [S-003]
+  - id: G-02
+    actor: ACT-02
+    text: "Duyệt yêu cầu hoàn tiền"
+    src: [S-003]
+  - id: G-03
+    actor: ACT-03
+    text: "Hoàn tiền cho yêu cầu hoàn tiền đã được duyệt"
+    src: [S-003]
+  - id: G-04
+    actor: ACT-04
+    text: "Duyệt yêu cầu hoàn tiền của đơn lớn"
+    src: [S-007]
+  - id: G-05
+    actor: ACT-01
+    text: "Nhận thông báo, qua email hoặc app đều được"
+    src: [S-012]
+    vague: true
+  - id: G-06
+    actor: ACT-01
+    text: "Hiểu lý do khi yêu cầu bị từ chối"
+    src: [S-016]
+  - id: G-07
+    actor: ACT-01
+    text: "Được xử lý nhanh, không phải chờ lâu"
+    src: [S-013]
+    vague: true
+  - id: G-08
+    actor: ACT-03
+    text: "Đối soát được việc hoàn tiền với sổ cuối ngày"
+    src: [S-014]
+
+processes:
+  - id: PR-01
+    name: Hoàn tiền đơn hàng
+    steps:
+      - order: 1
+        actor: ACT-01
+        text: "Khách tự gửi yêu cầu hoàn tiền"
+        src: [S-003]
+      - order: 2
+        actor: ACT-02
+        text: "CSKH duyệt yêu cầu"
+        src: [S-003]
+      - order: 3
+        actor: ACT-03
+        text: "Kế toán hoàn tiền"
+        src: [S-003]
+    src: [S-003]
+    note: "Vị trí của bước quản lý duyệt đơn lớn (S-007), bước từ chối (S-010, S-016) và thời điểm thông báo (S-012) chưa được nguồn nêu"
+
+entities:
+  - id: EN-01
+    name: Đơn hàng
+    attributes: ["ngày giao", "giá trị đơn (đơn lớn, tầm trên 5 triệu)", "phương thức thanh toán"]
+    src: [S-004, S-007, S-009]
+  - id: EN-02
+    name: Yêu cầu hoàn tiền
+    attributes: ["quyết định duyệt/từ chối", "lý do từ chối"]
+    src: [S-003, S-010, S-016]
+  - id: EN-03
+    name: Khoản hoàn tiền
+    attributes: ["phương thức hoàn"]
+    src: [S-009, S-014]
+  - id: EN-04
+    name: Thông tin tài khoản ngân hàng khách
+    attributes: []
+    src: [S-011]
+  - id: EN-05
+    name: Lưu vết thao tác duyệt/từ chối
+    attributes: ["thời gian lưu log (chưa xác định)"]
+    src: [S-010, S-017]
+  - id: EN-06
+    name: Thông báo
+    attributes: ["kênh: email hoặc app"]
+    src: [S-012]
+  - id: EN-07
+    name: Sổ cuối ngày
+    attributes: []
+    src: [S-014]
+
+rules:
+  - id: BR-001
+    text: "Khách chỉ được hoàn trong 7 ngày từ ngày giao, đúng chính sách đang đăng trên web"
+    src: [S-004]
+    kind: stated
+    confidence: medium
+    note: "Mâu thuẫn với S-005 cho khách VIP (CF-01)"
+  - id: BR-002
+    text: "Khách VIP được áp dụng thời hạn 14 ngày (kế toán đang áp dụng, đề nghị không bỏ)"
+    src: [S-005]
+    kind: stated
+    confidence: low
+    note: "Nguồn là ý kiến (OPINION); Hùng (PO) hoãn lại: 'Cái đó để xem sau' (S-006). Chưa được chốt"
+  - id: BR-003
+    text: "Đơn lớn, tầm trên 5 triệu, thì quản lý duyệt"
+    src: [S-007]
+    kind: stated
+    confidence: medium
+    vague: true
+    note: "'tầm' làm ngưỡng chưa chính xác; mâu thuẫn với S-008 (CF-02)"
+  - id: BR-004
+    text: "Đơn trên 3 triệu là rủi ro (đề xuất ngưỡng 3 triệu thay cho 5 triệu)"
+    src: [S-008]
+    kind: stated
+    confidence: low
+    note: "Nguồn là ý kiến (OPINION), chưa được chốt"
+  - id: BR-005
+    text: "Hoàn tiền phải về đúng phương thức khách đã thanh toán, trừ COD thì chuyển khoản"
+    src: [S-009]
+    kind: stated
+    confidence: high
+  - id: BR-006
+    text: "Mọi thao tác duyệt/từ chối phải lưu vết"
+    src: [S-010]
+    kind: stated
+    confidence: high
+  - id: BR-007
+    text: "Từ chối thì phải có lý do để khách hiểu"
+    src: [S-016]
+    kind: stated
+    confidence: high
+  - id: BR-008
+    text: "Khách cần nhận thông báo, qua email hoặc app đều được"
+    src: [S-012]
+    kind: stated
+    confidence: medium
+    vague: true
+    note: "Chưa nêu sự kiện nào kích hoạt thông báo"
+
+nfr:
+  - id: NFR-01
+    category: hiệu năng
+    text: "Xử lý phải nhanh, khách đừng chờ lâu"
+    src: [S-013]
+    vague: true
+    measure: "CHƯA có số đo"
+  - id: NFR-02
+    category: bảo mật
+    text: "Thông tin tài khoản ngân hàng khách phải được mã hóa theo quy định"
+    src: [S-011]
+    vague: true
+    measure: "CHƯA nêu quy định hay chuẩn mã hóa cụ thể"
+  - id: NFR-03
+    category: tuân thủ
+    text: "Mọi thao tác duyệt/từ chối phải lưu vết"
+    src: [S-010, S-017]
+    measure: "CHƯA có thời gian lưu log; Pháp chế sẽ kiểm tra với bộ phận compliance"
+  - id: NFR-04
+    category: tuân thủ
+    text: "Hoàn tiền phải đối soát được với sổ cuối ngày"
+    src: [S-014]
+    measure: "CHƯA nêu tiêu chí đối soát"
+
+constraints:
+  - id: CON-01
+    type: chính sách
+    text: "Thời hạn hoàn 7 ngày từ ngày giao đúng chính sách đang đăng trên web"
+    src: [S-004]
+  - id: CON-02
+    type: tài chính
+    text: "Hoàn tiền phải về đúng phương thức khách đã thanh toán, trừ COD thì chuyển khoản"
+    src: [S-009]
+  - id: CON-03
+    type: pháp lý
+    text: "Mọi thao tác duyệt/từ chối phải lưu vết"
+    src: [S-010]
+  - id: CON-04
+    type: pháp lý
+    text: "Thông tin tài khoản ngân hàng khách phải được mã hóa theo quy định"
+    src: [S-011]
+    vague: true
+  - id: CON-05
+    type: tài chính
+    text: "Hoàn tiền phải đối soát được với sổ cuối ngày"
+    src: [S-014]
+  - id: CON-06
+    type: phạm vi
+    text: "Có thể cho hoàn một phần nữa, nhưng phase sau"
+    src: [S-015]
+    vague: true
+    note: "Hoàn một phần nằm ngoài phase hiện tại"
+
+assumptions:
+  - id: AS-01
+    text: "'Quản lý' duyệt đơn lớn là Quản lý CSKH (theo glossary), nguồn không nêu rõ"
+    src: [S-007]
+    kind: assumption
+    confidence: low
+  - id: AS-02
+    text: "Phase hiện tại chỉ gồm Hoàn tiền toàn phần, suy ra từ việc hoàn một phần để phase sau"
+    src: [S-015]
+    kind: assumption
+    confidence: low
+  - id: AS-03
+    text: "Ngưỡng 'trên 5 triệu' được tính theo giá trị đơn hàng (không phải số tiền hoàn), đơn vị là VND"
+    src: [S-007]
+    kind: assumption
+    confidence: low
+  - id: AS-04
+    text: "Kế toán chỉ hoàn tiền sau khi yêu cầu đã được duyệt"
+    src: [S-003]
+    kind: assumption
+    confidence: low
+
+conflicts:
+  - id: CF-01
+    a: S-004
+    b: S-005
+    note: "Thời hạn hoàn 7 ngày từ ngày giao vs 14 ngày với khách VIP. S-006 hoãn quyết định"
+  - id: CF-02
+    a: S-007
+    b: S-008
+    note: "Ngưỡng quản lý duyệt/rủi ro: tầm trên 5 triệu vs trên 3 triệu"
+
+terms:
+  - id: T-01
+    term: Khách VIP
+    note: "Chưa có tiêu chí xác định"
+    src: [S-005]
+  - id: T-02
+    term: Đơn lớn
+    note: "Ngưỡng chưa chốt (tầm trên 5 triệu / 3 triệu)"
+    src: [S-007, S-008]
+  - id: T-03
+    term: Quản lý
+    note: "Chưa rõ vai trò cụ thể; glossary có 'Quản lý CSKH'"
+    src: [S-007]
+  - id: T-04
+    term: COD
+    note: "Xuất hiện trong nguồn, chưa có trong glossary"
+    src: [S-009]
+  - id: T-05
+    term: Sổ cuối ngày
+    note: "Chưa rõ là sổ nào và cách đối soát"
+    src: [S-014]
+  - id: T-06
+    term: Lưu vết
+    note: "Chưa rõ nội dung phải lưu và thời gian lưu"
+    src: [S-010, S-017]
+  - id: T-07
+    term: App
+    note: "Chưa rõ là ứng dụng nào"
+    src: [S-012]
+  - id: T-08
+    term: Hoàn một phần
+    note: "Chưa có trong glossary; để phase sau"
+    src: [S-015]

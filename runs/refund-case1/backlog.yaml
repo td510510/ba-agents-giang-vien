@@ -1,0 +1,513 @@
+# LƯU Ý: answers.md là GIẢ ĐỊNH ĐỂ TEST PIPELINE, không phải quyết định nghiệp vụ; backlog này (mọi nguồn A-xxx) không được đưa vào dự án thật.
+epics:
+  - id: EP-01
+    title: "Gửi và theo dõi yêu cầu hoàn tiền"
+  - id: EP-02
+    title: "Xử lý và phê duyệt yêu cầu hoàn tiền"
+  - id: EP-03
+    title: "Chi trả và thông báo cho khách"
+  - id: EP-04
+    title: "Truy vết và bảo vệ dữ liệu"
+
+features:
+  - id: FT-01
+    epic: EP-01
+    title: "Khách gửi yêu cầu hoàn tiền"
+  - id: FT-02
+    epic: EP-01
+    title: "Khách theo dõi và hủy yêu cầu"
+  - id: FT-03
+    epic: EP-01
+    title: "Yêu cầu qua hotline và yêu cầu nhập tay cũ"
+  - id: FT-04
+    epic: EP-02
+    title: "CSKH tiếp nhận và quyết định"
+  - id: FT-05
+    epic: EP-02
+    title: "Quản lý CSKH duyệt đơn lớn"
+  - id: FT-06
+    epic: EP-02
+    title: "Theo dõi thời hạn xử lý"
+  - id: FT-07
+    epic: EP-03
+    title: "Chi trả tiền hoàn"
+  - id: FT-08
+    epic: EP-03
+    title: "Thông báo cho khách"
+  - id: FT-09
+    epic: EP-04
+    title: "Lịch sử thao tác"
+  - id: FT-10
+    epic: EP-04
+    title: "Bảo vệ và lưu giữ dữ liệu"
+
+frs:
+  - id: FR-001
+    title: "Hệ thống tính số tiền hoàn theo sản phẩm và số lượng được chọn"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Số tiền này quyết định khoản chi trả và ngưỡng đơn lớn (A-001, A-018)"
+    rules: [BR-005, BR-007, BR-011, BR-012, BR-041, BR-042]
+    depends_on: []
+    sources: [S-007, S-009, A-001, A-004, A-018]
+    status: draft
+  # Ranh giới với FR-005: FR-002 chỉ chặn khi khách bấm gửi (kiểm tra lại điều kiện); việc hiển thị lý do cụ thể không gửi được (BR-049) thuộc FR-005.
+  # Ảnh bằng chứng thuộc FR-003, tài khoản nhận tiền thuộc FR-004.
+  - id: FR-002
+    title: "Khách hàng gửi yêu cầu hoàn tiền từ trang chi tiết đơn hàng"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Mục tiêu chính của dự án (S-001, S-004)"
+    rules: [BR-001, BR-002, BR-003, BR-011, BR-016, BR-017, BR-018, BR-019, BR-021, BR-022, BR-031, BR-032, BR-035, BR-036, BR-046, BR-051, BR-053]
+    depends_on: [FR-001]
+    sources: [S-001, S-004, S-005, S-006, S-007, A-004, A-006, A-007, A-008, A-009, A-013, A-015, A-020, A-024, A-026, A-028]
+    status: draft
+  - id: FR-003
+    title: "Khách hàng đính kèm ảnh bằng chứng khi gửi yêu cầu hoàn tiền"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Ảnh là bắt buộc với lý do Hàng lỗi và Sai mô tả (A-014)"
+    rules: [BR-033, BR-034]
+    depends_on: [FR-002]
+    sources: [S-007, A-013, A-014, A-025]
+    status: draft
+  - id: FR-004
+    title: "Khách hàng cung cấp tài khoản ngân hàng khi gửi yêu cầu cho đơn thanh toán khi nhận hàng"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Không có tài khoản thì không hoàn được tiền cho đơn thanh toán khi nhận hàng (A-005)"
+    rules: [BR-014]
+    depends_on: [FR-002]
+    sources: [A-005]
+    status: draft
+  - id: FR-005
+    title: "Khách hàng xem lý do đơn không đủ điều kiện gửi yêu cầu"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-01
+    priority: Should
+    priority_reason: "Giảm cuộc gọi hỏi lý do, hỗ trợ mục tiêu giảm tải hotline (S-003, A-022)"
+    rules: [BR-001, BR-002, BR-016, BR-017, BR-019, BR-049, BR-053]
+    depends_on: [FR-002]
+    sources: [S-003, S-004, S-005, S-006, A-006, A-007, A-008, A-022, A-028]
+    status: draft
+  - id: FR-006
+    title: "Khách hàng xem trạng thái và nội dung yêu cầu đã gửi"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-01
+    priority: Must
+    priority_reason: "Kênh cập nhật kết quả trên trang chi tiết đơn đã được chọn (A-012, A-009)"
+    rules: [BR-006, BR-010, BR-022, BR-023, BR-029, BR-047, BR-049]
+    depends_on: [FR-002]
+    sources: [S-004, S-011, A-003, A-009, A-012, A-020, A-022]
+    status: draft
+  - id: FR-007
+    title: "Khách hàng tự hủy yêu cầu đang ở trạng thái Mới"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-01
+    priority: Should
+    priority_reason: "Luồng phụ, không chặn việc gửi và xử lý yêu cầu (A-008)"
+    rules: [BR-002, BR-019, BR-020, BR-022, BR-023, BR-046]
+    depends_on: [FR-002, FR-006]
+    sources: [S-006, A-008, A-009, A-020]
+    status: draft
+  - id: FR-008
+    title: "CSKH tạo yêu cầu hoàn tiền thay khách gọi hotline"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Hotline vẫn nhận yêu cầu và phải áp dụng chung quy tắc trên cùng hệ thống (A-015)"
+    rules: [BR-001, BR-002, BR-003, BR-011, BR-014, BR-016, BR-017, BR-018, BR-019, BR-021, BR-022, BR-031, BR-032, BR-033, BR-034, BR-035, BR-037, BR-046, BR-051, BR-053]
+    depends_on: [FR-002, FR-003, FR-004]
+    sources: [S-003, S-005, S-006, S-007, A-004, A-005, A-006, A-007, A-008, A-009, A-013, A-014, A-015, A-020, A-024, A-025, A-026, A-028]
+    status: draft
+  - id: FR-009
+    title: "Hệ thống tính yêu cầu nhập tay trước ngày ra mắt là yêu cầu đã có của đơn"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Ngăn gửi trùng và hoàn tiền hai lần cho đơn cũ (S-006, A-023)"
+    rules: [BR-002, BR-019, BR-050]
+    depends_on: [FR-002, FR-006]
+    sources: [S-003, S-006, A-008, A-023]
+    status: draft
+  - id: FR-010
+    title: "CSKH và Quản lý CSKH xem danh sách chung và chi tiết yêu cầu"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Điều kiện để xử lý yêu cầu khách gửi (S-008)"
+    rules: [BR-004, BR-039, BR-043, BR-044, BR-045]
+    depends_on: [FR-002]
+    sources: [S-008, A-016, A-017, A-019]
+    status: draft
+  - id: FR-011
+    title: "CSKH nhận xử lý một yêu cầu"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Ngăn hai người xử lý trùng một yêu cầu (A-017)"
+    rules: [BR-004, BR-022, BR-039, BR-040, BR-046]
+    depends_on: [FR-010]
+    sources: [S-008, A-009, A-017, A-020]
+    status: draft
+  # Thời hạn và nhắc quá hạn (BR-025, BR-026, BR-027) chỉ thuộc FR-016; FR-012 đến FR-015 chỉ tham chiếu FR-016.
+  - id: FR-012
+    title: "CSKH chấp thuận yêu cầu đang xử lý, đơn lớn thì chuyển sang Chờ quản lý duyệt"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Bước quyết định bắt buộc trước khi chi trả hoặc chuyển Quản lý CSKH (S-008, S-009)"
+    rules: [BR-004, BR-005, BR-007, BR-008, BR-009, BR-012, BR-018, BR-022, BR-040, BR-046, BR-052]
+    depends_on: [FR-011]
+    sources: [S-008, S-009, A-001, A-002, A-003, A-004, A-007, A-009, A-016, A-017, A-020, A-027]
+    status: draft
+  - id: FR-013
+    title: "CSKH từ chối yêu cầu đang xử lý kèm lý do"
+    epic: EP-02
+    feature: FT-04
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Một trong hai kết quả xử lý bắt buộc phải có; CSKH từ chối thì kết thúc (A-002, A-003)"
+    rules: [BR-004, BR-007, BR-008, BR-009, BR-010, BR-018, BR-022, BR-023, BR-035, BR-040, BR-046, BR-052]
+    depends_on: [FR-011]
+    sources: [S-008, A-001, A-002, A-003, A-007, A-009, A-017, A-020, A-024, A-027]
+    status: draft
+  - id: FR-014
+    title: "Quản lý CSKH chấp thuận yêu cầu đơn lớn đang ở trạng thái Chờ quản lý duyệt"
+    epic: EP-02
+    feature: FT-05
+    actor: ACT-03
+    priority: Must
+    priority_reason: "Quy định bắt buộc quản lý duyệt đơn lớn (S-009)"
+    rules: [BR-005, BR-008, BR-009, BR-012, BR-018, BR-022, BR-038, BR-046, BR-052]
+    depends_on: [FR-012]
+    sources: [S-009, A-001, A-002, A-003, A-004, A-007, A-009, A-016, A-020, A-027]
+    status: draft
+  - id: FR-015
+    title: "Quản lý CSKH từ chối yêu cầu đơn lớn đang ở trạng thái Chờ quản lý duyệt kèm lý do"
+    epic: EP-02
+    feature: FT-05
+    actor: ACT-03
+    priority: Must
+    priority_reason: "Quyết định của quản lý là quyết định cuối với đơn lớn (A-002)"
+    rules: [BR-005, BR-008, BR-009, BR-010, BR-018, BR-022, BR-023, BR-035, BR-038, BR-046, BR-052]
+    depends_on: [FR-012]
+    sources: [S-009, A-001, A-002, A-003, A-007, A-009, A-016, A-020, A-024, A-027]
+    status: draft
+  # Giả định test: "Trưởng CSKH" trong A-011 được hiểu là "Quản lý CSKH" (áp dụng cho FR-016 và BR-027, xem open_items).
+  - id: FR-016
+    title: "Hệ thống nhắc Quản lý CSKH khi yêu cầu quá hạn quyết định"
+    epic: EP-02
+    feature: FT-06
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Giữ thời hạn xử lý; luồng duyệt vẫn chạy được khi chưa có nhắc (S-010, A-011)"
+    rules: [BR-004, BR-005, BR-025, BR-026, BR-027]
+    depends_on: [FR-002, FR-012]
+    sources: [S-008, S-009, S-010, A-011]
+    status: draft
+  - id: FR-017
+    title: "Hoàn tiền về phương thức thanh toán ban đầu và ghi nhận Đã hoàn tiền"
+    epic: EP-03
+    feature: FT-07
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Khách chỉ nhận được giá trị khi tiền được trả (A-005)"
+    rules: [BR-013, BR-022, BR-023, BR-024, BR-028, BR-046]
+    depends_on: [FR-012, FR-014]
+    sources: [A-005, A-009, A-010, A-011, A-018, A-020]
+    status: draft
+  - id: FR-018
+    title: "Hoàn tiền chuyển khoản cho đơn thanh toán khi nhận hàng và ghi nhận Đã hoàn tiền"
+    epic: EP-03
+    feature: FT-07
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Đơn thanh toán khi nhận hàng cần luồng chi trả riêng (A-005)"
+    rules: [BR-014, BR-022, BR-023, BR-024, BR-028, BR-046]
+    depends_on: [FR-004, FR-012, FR-014]
+    sources: [A-005, A-009, A-010, A-011, A-018, A-020]
+    status: draft
+  - id: FR-019
+    title: "Chuyển CSKH xử lý tay khi trả tiền thất bại"
+    epic: EP-03
+    feature: FT-07
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Tránh khoản hoàn đã duyệt bị bỏ sót (A-005)"
+    rules: [BR-015, BR-022]
+    depends_on: [FR-017, FR-018]
+    sources: [A-005, A-009]
+    status: draft
+  - id: FR-020
+    title: "Thông báo cho khách khi yêu cầu được tiếp nhận"
+    epic: EP-03
+    feature: FT-08
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Mốc bổ sung ngoài yêu cầu gốc về báo kết quả (S-011, A-012)"
+    rules: [BR-029, BR-030]
+    depends_on: [FR-002]
+    sources: [A-012]
+    status: deprecated
+    merged_into: FR-021
+  - id: FR-021
+    title: "Thông báo cho khách khi yêu cầu được tiếp nhận, có kết quả duyệt và đã hoàn tiền"
+    epic: EP-03
+    feature: FT-08
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Báo kết quả được nêu trực tiếp trong nguồn (S-011); hai mốc còn lại dùng cùng cơ chế (A-012)"
+    rules: [BR-006, BR-010, BR-029, BR-030]
+    depends_on: [FR-002, FR-012, FR-013, FR-014, FR-015, FR-017, FR-018]
+    sources: [S-011, A-003, A-012]
+    status: draft
+  - id: FR-022
+    title: "Thông báo cho khách khi tiền đã được hoàn"
+    epic: EP-03
+    feature: FT-08
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Mốc bổ sung, trạng thái vẫn xem được trên trang đơn hàng (A-012)"
+    rules: [BR-029, BR-030]
+    depends_on: [FR-017, FR-018]
+    sources: [A-012]
+    status: deprecated
+    merged_into: FR-021
+  - id: FR-023
+    title: "Ghi và xem lịch sử thao tác trên yêu cầu"
+    epic: EP-04
+    feature: FT-09
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Truy vết quyết định liên quan tiền khi có khiếu nại (A-020)"
+    rules: [BR-046, BR-047]
+    depends_on: [FR-002]
+    sources: [A-020]
+    status: draft
+  - id: FR-024
+    title: "NFR: Che số tài khoản và thẻ, chỉ hiện 4 số cuối"
+    epic: EP-04
+    feature: FT-10
+    actor: ACT-04
+    priority: Must
+    priority_reason: "Bảo vệ dữ liệu cá nhân và tài chính của khách (A-019)"
+    rules: [BR-044, BR-045]
+    depends_on: [FR-002, FR-004, FR-010]
+    sources: [A-019]
+    status: draft
+  - id: FR-025
+    title: "NFR: Lưu dữ liệu yêu cầu 5 năm rồi ẩn danh"
+    epic: EP-04
+    feature: FT-10
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Bắt buộc theo đáp án nhưng việc ẩn danh chỉ đến hạn sau 5 năm (A-021)"
+    rules: [BR-045, BR-048]
+    depends_on: [FR-002, FR-023]
+    sources: [A-019, A-021]
+    status: draft
+
+business_rules:
+  - id: BR-001
+    text: "Chỉ hoàn tiền trong vòng 7 ngày kể từ ngày giao"
+    src: [S-005]
+  - id: BR-002
+    text: "Mỗi đơn hàng chỉ được một yêu cầu hoàn tiền"
+    src: [S-006]
+  - id: BR-003
+    text: "Khách phải chọn lý do khi gửi yêu cầu; ghi chú thêm là tùy chọn, trừ trường hợp nêu tại BR-032"
+    src: [S-007, A-013]
+  - id: BR-004
+    text: "Yêu cầu hoàn tiền sau khi khách gửi sẽ do CSKH xem và duyệt"
+    src: [S-008]
+  - id: BR-005
+    text: "Với đơn lớn (định nghĩa tại BR-007) phải có Quản lý CSKH duyệt"
+    src: [S-009, A-001, A-016]
+  - id: BR-006
+    text: "Khách được báo khi có kết quả xử lý yêu cầu"
+    src: [S-011]
+  - id: BR-007
+    text: "Đơn lớn là yêu cầu có số tiền xin hoàn trên 3.000.000đ; đúng 3.000.000đ không tính là đơn lớn"
+    src: [A-001]
+  - id: BR-008
+    text: "CSKH xem trước; CSKH từ chối thì kết thúc, không cần quản lý; CSKH đồng ý với đơn lớn thì chuyển Quản lý CSKH và quyết định của quản lý là quyết định cuối"
+    src: [A-002]
+  - id: BR-009
+    text: "Kết quả xử lý chỉ gồm Chấp thuận hoặc Từ chối; không có yêu cầu khách bổ sung thông tin"
+    src: [A-003]
+  - id: BR-010
+    text: "Từ chối bắt buộc ghi lý do; lý do được gửi kèm thông báo cho khách"
+    src: [A-003]
+  - id: BR-011
+    text: "Khách chọn sản phẩm và số lượng muốn hoàn trong một yêu cầu duy nhất; hệ thống tự tính số tiền hoàn"
+    src: [A-004]
+  - id: BR-012
+    text: "CSKH và Quản lý CSKH chỉ chấp thuận hoặc từ chối, không sửa số tiền hoàn"
+    src: [A-004]
+  - id: BR-013
+    text: "Tiền được hoàn về phương thức thanh toán ban đầu (đơn thanh toán khi nhận hàng theo BR-014)"
+    src: [A-005]
+  - id: BR-014
+    text: "Đơn thanh toán khi nhận hàng: khách cung cấp tài khoản ngân hàng khi gửi yêu cầu để nhận tiền hoàn"
+    src: [A-005]
+  - id: BR-015
+    text: "Khi trả tiền thất bại, yêu cầu giữ trạng thái 'Đã duyệt' và báo cho CSKH xử lý tay"
+    src: [A-005]
+  - id: BR-016
+    text: "Chỉ đơn ở trạng thái 'Đã giao' và đã thanh toán được gửi yêu cầu; không loại trừ theo nhóm sản phẩm"
+    src: [A-006]
+  - id: BR-017
+    text: "Hạn 7 ngày tính theo ngày lịch, ngày giao là ngày 0, hết hạn lúc 23:59 ngày thứ 7 theo giờ Việt Nam"
+    src: [A-007]
+  - id: BR-018
+    text: "Hạn gửi chỉ xét tại thời điểm khách gửi; yêu cầu gửi đúng hạn vẫn được xử lý dù duyệt sau hạn"
+    src: [A-007]
+  - id: BR-019
+    text: "Một đơn chỉ có một yêu cầu bất kể kết quả; không gửi lại sau khi bị từ chối hoặc đã hủy"
+    src: [A-008]
+  - id: BR-020
+    text: "Khách được tự hủy yêu cầu khi yêu cầu còn ở trạng thái 'Mới'"
+    src: [A-008]
+  - id: BR-021
+    text: "Không cho sửa yêu cầu sau khi gửi"
+    src: [A-008]
+  - id: BR-022
+    text: "Luồng trạng thái: Mới, Đang xử lý, Chờ quản lý duyệt (chỉ đơn lớn), Đã duyệt hoặc Từ chối, Đã hoàn tiền; có thêm trạng thái Đã hủy"
+    src: [A-009]
+  - id: BR-023
+    text: "Trạng thái cuối là Từ chối, Đã hủy, Đã hoàn tiền; khách thấy mọi trạng thái trên trang chi tiết đơn"
+    src: [A-009]
+  - id: BR-024
+    text: "Khách không phải trả hàng trong quy trình hoàn tiền này; việc thu hồi hàng (nếu có) xử lý ngoài hệ thống"
+    src: [A-010]
+  - id: BR-025
+    text: "CSKH quyết định trong 1 ngày làm việc kể từ khi khách gửi"
+    src: [A-011]
+  - id: BR-026
+    text: "Quản lý CSKH duyệt trong 1 ngày làm việc kể từ khi yêu cầu được chuyển"
+    src: [A-011]
+  - id: BR-027
+    text: "Quá hạn quyết định thì nhắc Quản lý CSKH [ASSUMPTION: A-011 ghi 'Trưởng CSKH', được hiểu là Quản lý CSKH]; không tự động duyệt"
+    src: [A-011]
+  - id: BR-028
+    text: "Trả tiền trong tối đa 5 ngày làm việc sau khi chấp thuận"
+    src: [A-011]
+  - id: BR-029
+    text: "Báo cho khách qua email và cập nhật trạng thái trên trang chi tiết đơn"
+    src: [A-012]
+  - id: BR-030
+    text: "Báo tại 3 mốc: đã tiếp nhận, kết quả duyệt (kèm lý do nếu từ chối, số tiền nếu chấp thuận), đã hoàn tiền"
+    src: [A-012]
+  - id: BR-031
+    text: "Chọn đúng một lý do trong danh sách cố định: Hàng lỗi, Sai mô tả, Giao thiếu, Khác"
+    src: [A-013]
+  - id: BR-032
+    text: "Chọn lý do 'Khác' thì bắt buộc nhập ghi chú"
+    src: [A-013]
+  - id: BR-033
+    text: "Khách được đính kèm ảnh; bắt buộc có ảnh với lý do Hàng lỗi và Sai mô tả"
+    src: [A-014]
+  - id: BR-034
+    text: "Tối đa 5 ảnh mỗi yêu cầu, mỗi ảnh tối đa 5MB, định dạng JPG hoặc PNG"
+    src: [A-025]
+  - id: BR-035
+    text: "Ghi chú của khách tối đa 500 ký tự; lý do từ chối tối đa 500 ký tự"
+    src: [A-024]
+  - id: BR-036
+    text: "Khách gửi yêu cầu trên web và ứng dụng, chỉ khi đã đăng nhập"
+    src: [A-015]
+  - id: BR-037
+    text: "Hotline vẫn nhận yêu cầu; CSKH tạo thay khách trong cùng hệ thống và áp dụng chung mọi quy tắc"
+    src: [A-015]
+  - id: BR-038
+    text: "Bất kỳ Quản lý CSKH nào cũng duyệt được đơn lớn; không có cơ chế ủy quyền riêng"
+    src: [A-016]
+  - id: BR-039
+    text: "Yêu cầu nằm trong một danh sách chung; mọi CSKH xem được tất cả yêu cầu"
+    src: [A-017]
+  - id: BR-040
+    text: "CSKH nhận xử lý thì yêu cầu chuyển 'Đang xử lý' và người khác không thao tác được"
+    src: [A-017]
+  - id: BR-041
+    text: "Số tiền hoàn tính theo số tiền khách thực trả cho sản phẩm (giảm giá cấp đơn chia theo tỷ lệ giá sản phẩm), làm tròn đến đồng; không trả lại mã khuyến mãi"
+    src: [A-018]
+  - id: BR-042
+    text: "Không hoàn phí vận chuyển, trừ khi hoàn toàn bộ đơn"
+    src: [A-018]
+  - id: BR-043
+    text: "CSKH và Quản lý CSKH xem đầy đủ tên, số điện thoại và nội dung yêu cầu"
+    src: [A-019]
+  - id: BR-044
+    text: "Số tài khoản và số thẻ chỉ hiện 4 số cuối"
+    src: [A-019]
+  - id: BR-045
+    text: "Tuân theo quy định bảo vệ dữ liệu cá nhân hiện hành của Việt Nam (pháp chế xác nhận cụ thể)"
+    src: [A-019]
+  - id: BR-046
+    text: "Lưu mọi lần tạo, nhận xử lý, duyệt, từ chối, hủy, hoàn tiền kèm người thực hiện, thời điểm và lý do"
+    src: [A-020]
+  - id: BR-047
+    text: "CSKH và Quản lý CSKH xem được lịch sử thao tác; khách chỉ thấy trạng thái và thời điểm"
+    src: [A-020]
+  - id: BR-048
+    text: "Lưu dữ liệu 5 năm kể từ ngày yêu cầu đến trạng thái cuối, sau đó ẩn danh"
+    src: [A-021]
+  - id: BR-049
+    text: "Khách thấy lý do cụ thể khi không gửi được (quá hạn kèm ngày hết hạn, đơn chưa giao, đã có yêu cầu) và xem được trạng thái, nội dung yêu cầu đã gửi"
+    src: [A-022]
+  - id: BR-050
+    text: "Yêu cầu nhập tay trước ngày ra mắt được tính là đã có yêu cầu của đơn; khách thấy trạng thái yêu cầu cũ"
+    src: [A-023]
+  - id: BR-051
+    text: "Khi gửi hai lần liên tiếp hoặc đồng thời, chỉ yêu cầu đầu tiên được ghi nhận; lần sau báo đơn đã có yêu cầu"
+    src: [A-026]
+  - id: BR-052
+    text: "Không đổi quyết định sau khi đã chấp thuận hoặc từ chối; điều chỉnh xử lý ngoài hệ thống"
+    src: [A-027]
+  - id: BR-053
+    text: "Hạn 7 ngày tính theo ngày giao mới nhất tại thời điểm khách gửi"
+    src: [A-028]
+
+out_of_scope:
+  - text: "Yêu cầu khách bổ sung thông tin trong bước duyệt"
+    src: [A-003]
+  - text: "CSKH hoặc Quản lý CSKH sửa số tiền hoàn"
+    src: [A-004]
+  - text: "Loại trừ hoàn tiền theo nhóm sản phẩm"
+    src: [A-006]
+  - text: "Khách sửa yêu cầu sau khi gửi; gửi lại sau khi bị từ chối hoặc đã hủy"
+    src: [S-006, A-008]
+  - text: "Luồng trả hàng và thu hồi hàng"
+    src: [A-010]
+  - text: "CSKH tự thêm hoặc bớt lý do hoàn tiền"
+    src: [S-007, A-013]
+  - text: "Khách không đăng nhập gửi yêu cầu"
+    src: [A-015]
+  - text: "Cơ chế ủy quyền duyệt khi quản lý vắng mặt"
+    src: [A-016]
+  - text: "Trả lại mã khuyến mãi đã dùng"
+    src: [A-018]
+  - text: "Đổi quyết định sau khi đã chấp thuận hoặc từ chối"
+    src: [A-027]
+
+open_items:            # cả 5 câu Loại V đều đã có giá trị giả định; mục dưới đây là điểm cần xác nhận thêm
+  - question: Q-011
+    note: "[ASSUMPTION] A-011 ghi nhắc 'Trưởng CSKH', backlog hiểu là 'Quản lý CSKH'; cần xác nhận hai vai trò này có phải là một"
+    affects: [FR-016]

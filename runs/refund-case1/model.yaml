@@ -1,0 +1,200 @@
+actors:
+  - id: ACT-01
+    name: Khách hàng
+    src: [S-004]
+  - id: ACT-02
+    name: CSKH
+    src: [S-003, S-008]
+  - id: ACT-03
+    name: Quản lý CSKH
+    note: "Nguồn chỉ nói 'quản lý'; ánh xạ sang 'Quản lý CSKH' theo glossary"
+    src: [S-009]
+    kind: assumption
+    confidence: medium
+  - id: ACT-04
+    name: Hệ thống (nơi CSKH nhập yêu cầu hoàn tiền; trang chi tiết đơn hàng)
+    src: [S-003, S-004]
+
+goals:
+  - id: G-01
+    actor: ACT-01
+    text: "Tự gửi yêu cầu hoàn tiền ngay trên trang chi tiết đơn hàng, không cần gọi hotline"
+    src: [S-001, S-003, S-004]
+  - id: G-02
+    actor: ACT-01
+    text: "Được báo khi có kết quả xử lý yêu cầu hoàn tiền"
+    src: [S-011]
+  - id: G-03
+    actor: ACT-02
+    text: "Giảm quá tải do nhập tay yêu cầu hoàn tiền từ hotline (khoảng 400 cuộc/tuần)"
+    src: [S-003]
+  - id: G-04
+    actor: ACT-02
+    text: "Xem và duyệt yêu cầu hoàn tiền do khách gửi"
+    src: [S-008]
+  - id: G-05
+    actor: ACT-02
+    text: "Xử lý nhanh để khách không phải chờ lâu"
+    vague: true
+    src: [S-010]
+  - id: G-06
+    actor: ACT-03
+    text: "Duyệt yêu cầu hoàn tiền của đơn lớn"
+    src: [S-009]
+
+processes:
+  - id: PR-01
+    name: "Quy trình hiện tại (as-is)"
+    steps:
+      - "Khách gọi hotline để yêu cầu hoàn tiền"
+      - "CSKH nhập tay vào hệ thống"
+    src: [S-003]
+  - id: PR-02
+    name: "Quy trình mong muốn (to-be)"
+    steps:
+      - "Khách mở trang chi tiết đơn hàng và gửi yêu cầu hoàn tiền (chọn lý do, có thể ghi chú)"
+      - "CSKH xem và duyệt"
+      - "Với đơn lớn: quản lý duyệt"
+      - "Hệ thống báo kết quả cho khách"
+    note: "Thứ tự bước 3 so với bước 2 (quản lý duyệt trước/sau/cùng CSKH) chưa nêu rõ"
+    src: [S-004, S-007, S-008, S-009, S-011]
+
+entities:
+  - id: E-01
+    name: Yêu cầu hoàn tiền
+    attributes:
+      - "đơn hàng liên quan (mỗi đơn tối đa một yêu cầu)"
+      - "lý do (ví dụ: hàng lỗi, sai mô tả, giao thiếu...; danh sách đầy đủ chưa nêu)"
+      - "ghi chú thêm (tùy chọn)"
+      - "kết quả xử lý (duyệt/từ chối chưa được nguồn nêu; glossary có trạng thái)"
+    src: [S-004, S-006, S-007, S-011]
+  - id: E-02
+    name: Đơn hàng
+    attributes:
+      - "ngày giao"
+      - "giá trị đơn (liên quan khái niệm 'đơn lớn')"
+      - "trang chi tiết đơn hàng"
+    src: [S-004, S-005, S-009]
+  - id: E-03
+    name: Lý do hoàn tiền
+    attributes:
+      - "hàng lỗi"
+      - "sai mô tả"
+      - "giao thiếu"
+      - "... (danh sách chưa đầy đủ)"
+    src: [S-007]
+
+rules:
+  - id: BR-001
+    text: "Chỉ hoàn tiền trong vòng 7 ngày kể từ ngày giao"
+    src: [S-005]
+    kind: stated
+    confidence: high
+  - id: BR-002
+    text: "Mỗi đơn hàng chỉ được một yêu cầu hoàn tiền"
+    src: [S-006]
+    kind: stated
+    confidence: high
+  - id: BR-003
+    text: "Khách phải chọn lý do khi gửi yêu cầu; ghi chú thêm là tùy chọn"
+    src: [S-007]
+    kind: stated
+    confidence: medium
+  - id: BR-004
+    text: "Yêu cầu hoàn tiền sau khi khách gửi sẽ do CSKH xem và duyệt"
+    src: [S-008]
+    kind: stated
+    confidence: high
+  - id: BR-005
+    text: "Với đơn lớn thì phải có quản lý duyệt"
+    vague: true
+    note: "'đơn lớn' chưa có ngưỡng giá trị"
+    src: [S-009]
+    kind: stated
+    confidence: medium
+  - id: BR-006
+    text: "Khách được báo khi có kết quả xử lý yêu cầu"
+    src: [S-011]
+    kind: stated
+    confidence: medium
+
+nfr:
+  - id: NFR-01
+    category: hiệu năng / thời gian xử lý
+    text: "Xử lý nhanh để khách không phải chờ lâu"
+    vague: true
+    measured: false
+    src: [S-010]
+  - id: NFR-02
+    category: khả dụng / tải vận hành
+    text: "Hiện khoảng 400 cuộc hotline hoàn tiền mỗi tuần gây quá tải (chưa có chỉ tiêu giảm mong muốn)"
+    measured: false
+    src: [S-003]
+
+constraints:
+  - id: C-01
+    type: chính sách
+    text: "Chính sách hiện tại: chỉ hoàn trong 7 ngày kể từ ngày giao"
+    src: [S-005]
+  - id: C-02
+    type: nghiệp vụ
+    text: "Mỗi đơn chỉ một yêu cầu để tránh gửi trùng"
+    src: [S-006]
+  - id: C-03
+    type: phê duyệt
+    text: "Đơn lớn phải có quản lý duyệt"
+    vague: true
+    src: [S-009]
+
+assumptions:
+  - id: AS-01
+    text: "'quản lý' trong S-009 là vai trò Quản lý CSKH theo glossary"
+    src: []
+    kind: assumption
+    confidence: low
+  - id: AS-02
+    text: "Yêu cầu bị từ chối vẫn được tính là đã có một yêu cầu cho đơn (chưa rõ khách có gửi lại được không)"
+    src: []
+    kind: assumption
+    confidence: low
+  - id: AS-03
+    text: "Kênh báo kết quả cho khách (email/SMS/trong ứng dụng...) chưa được nêu"
+    src: [S-011]
+    kind: assumption
+    confidence: low
+  - id: AS-04
+    text: "Mốc 7 ngày áp dụng tại thời điểm khách gửi yêu cầu (không phải lúc duyệt)"
+    src: [S-005]
+    kind: assumption
+    confidence: low
+  - id: AS-05
+    text: "Hoàn tiền áp dụng cho đơn đã giao (đơn có ngày giao)"
+    src: [S-005]
+    kind: assumption
+    confidence: low
+
+conflicts: []
+
+terms:
+  - id: T-01
+    term: "đơn lớn"
+    note: "Chưa định nghĩa ngưỡng"
+    vague: true
+    src: [S-009]
+  - id: T-02
+    term: "quản lý"
+    note: "Đối chiếu với 'Quản lý CSKH' trong glossary"
+    src: [S-009]
+  - id: T-03
+    term: "nhanh / không phải chờ lâu"
+    note: "Chưa có SLA"
+    vague: true
+    src: [S-010]
+  - id: T-04
+    term: "duyệt"
+    note: "Chưa rõ kết quả có thể có (duyệt/từ chối) và việc hoàn tiền thực tế"
+    src: [S-008]
+  - id: T-05
+    term: "ngày giao"
+    note: "Glossary: ngày đơn chuyển sang 'Đã giao'; 7 ngày tính theo ngày lịch hay ngày làm việc chưa nêu"
+    src: [S-005]

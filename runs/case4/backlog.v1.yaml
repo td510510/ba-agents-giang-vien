@@ -1,0 +1,319 @@
+# Backlog case4. Đáp án trong answers.md là GIẢ ĐỊNH để test pipeline; cần xác nhận lại với Ban giám đốc, Pháp chế, Kế toán.
+epics:
+  - id: EP-01
+    title: "Báo cáo hoàn tiền cho quản lý"
+  - id: EP-02
+    title: "Bảo mật và bảo vệ dữ liệu cá nhân khách hàng"
+
+features:
+  - id: FT-01
+    epic: EP-01
+    title: "Xem báo cáo hoàn tiền"
+  - id: FT-02
+    epic: EP-01
+    title: "Lọc và sắp xếp báo cáo"
+  - id: FT-03
+    epic: EP-01
+    title: "Xuất file báo cáo"
+  - id: FT-04
+    epic: EP-01
+    title: "Chất lượng phi chức năng của báo cáo"
+  - id: FT-05
+    epic: EP-02
+    title: "Phân quyền và lịch sử truy cập"
+  - id: FT-06
+    epic: EP-02
+    title: "Hiển thị, lưu trữ và ẩn danh dữ liệu cá nhân"
+
+frs:
+  - id: FR-001
+    title: "Hệ thống kiểm soát quyền truy cập báo cáo hoàn tiền"
+    epic: EP-02
+    feature: FT-05
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Điều kiện tiên quyết cho mọi chức năng xem/xuất; S-014 và S-010 yêu cầu chỉ người có quyền được xem"
+    rules: [BR-003, BR-019]
+    depends_on: []
+    sources: [S-002, S-006, S-010, S-014, A-005, A-017]
+    status: draft
+
+  - id: FR-002
+    title: "Quản lý xem danh sách yêu cầu hoàn tiền"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Mục tiêu chính của dự án: màn hình báo cáo hoàn tiền (S-002)"
+    rules: [BR-003, BR-004, BR-010, BR-018, BR-020, BR-021, BR-022]
+    depends_on: [FR-001]
+    sources: [S-002, S-006, S-009, A-004, A-006, A-019, A-020, A-022, A-023]
+    status: draft
+
+  - id: FR-003
+    title: "Quản lý xem số liệu tổng hợp hoàn tiền"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Số liệu tổng hợp là một nửa nội dung báo cáo được duyệt (A-004)"
+    rules: [BR-003, BR-004, BR-010, BR-018, BR-020, BR-021]
+    depends_on: [FR-001, FR-002]
+    sources: [S-002, S-009, A-004, A-020, A-023]
+    status: draft
+
+  - id: FR-004
+    title: "Quản lý xem chi tiết một yêu cầu hoàn tiền"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-02
+    priority: Should
+    priority_reason: "Thuộc phạm vi đợt này theo A-019 nhưng không phải mục tiêu chính trong email gốc"
+    rules: [BR-003, BR-004, BR-011, BR-018, BR-026]
+    depends_on: [FR-001, FR-002]
+    sources: [S-009, A-019]
+    status: draft
+
+  - id: FR-005
+    title: "Quản lý sắp xếp danh sách yêu cầu hoàn tiền"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-02
+    priority: Could
+    priority_reason: "Tiện ích; chỉ có trong phạm vi nhờ A-019, không có tiêu chí sắp xếp cụ thể"
+    rules: [BR-003, BR-026]
+    depends_on: [FR-002]
+    sources: [S-009, A-019]
+    status: draft
+
+  - id: FR-006
+    title: "Quản lý lọc báo cáo theo nhiều tiêu chí"
+    epic: EP-01
+    feature: FT-02
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Yêu cầu nêu rõ trong S-007"
+    rules: [BR-003, BR-013, BR-020, BR-021]
+    depends_on: [FR-001, FR-002, FR-003]
+    sources: [S-007, A-011, A-020, A-023]
+    status: draft
+
+  - id: FR-007
+    title: "Báo cáo cập nhật dữ liệu mới và hiển thị thời điểm cập nhật gần nhất"
+    epic: EP-01
+    feature: FT-01
+    actor: ACT-05
+    priority: Must
+    priority_reason: "Giải quyết mâu thuẫn real-time/cuối ngày của S-015; quyết định tính đúng của số liệu"
+    rules: [BR-005, BR-021]
+    depends_on: [FR-002]
+    sources: [S-015, A-003, A-023]
+    status: draft
+
+  - id: FR-008
+    title: "Báo cáo che thông tin cá nhân và hiển thị ẩn danh cho khách đã yêu cầu xóa"
+    epic: EP-02
+    feature: FT-06
+    actor: ACT-05
+    priority: Must
+    priority_reason: "Bảo vệ dữ liệu cá nhân (S-010, S-013) và báo cáo phải tôn trọng kết quả xóa (A-008)"
+    rules: [BR-004, BR-006, BR-011]
+    depends_on: [FR-002]
+    sources: [S-010, S-012, S-013, A-001, A-006, A-007, A-008]
+    status: draft
+
+  - id: FR-009
+    title: "Quản lý xuất báo cáo ra file"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-02
+    priority: Must
+    priority_reason: "Yêu cầu nêu rõ trong S-008"
+    rules: [BR-003, BR-012, BR-014, BR-018, BR-020, BR-025]
+    depends_on: [FR-001, FR-006, FR-008]
+    sources: [S-008, A-005, A-007, A-012, A-020, A-024]
+    status: draft
+
+  - id: FR-010
+    title: "Hệ thống giới hạn số dòng mỗi lần xuất file"
+    epic: EP-01
+    feature: FT-03
+    actor: ACT-05
+    priority: Should
+    priority_reason: "Bảo vệ hiệu năng và việc chia sẻ dữ liệu; không phải luồng chính của xuất file"
+    rules: [BR-015]
+    depends_on: [FR-009]
+    sources: [S-008, S-011, A-013]
+    status: draft
+
+  - id: FR-011
+    title: "Hệ thống ghi lịch sử xem báo cáo, xuất file và thay đổi quyền"
+    epic: EP-02
+    feature: FT-05
+    actor: ACT-05
+    priority: Should
+    priority_reason: "S-010 yêu cầu bảo mật; A-016 chốt cần có bằng chứng truy cập, nhưng không chặn luồng chính"
+    rules: [BR-018, BR-025]
+    depends_on: [FR-001, FR-002, FR-009, FR-012]
+    sources: [S-010, S-014, A-016, A-024]
+    status: draft
+
+  - id: FR-012
+    title: "Trưởng CSKH đề nghị cấp hoặc thu hồi quyền xem và xuất báo cáo"
+    epic: EP-02
+    feature: FT-05
+    actor: ACT-04
+    priority: Should
+    priority_reason: "Cần để vận hành phân quyền (S-014) nhưng có thể cấp thủ công giai đoạn đầu"
+    rules: [BR-003, BR-009, BR-018]
+    depends_on: [FR-001]
+    sources: [S-014, A-005, A-016]
+    status: draft
+
+  - id: FR-013
+    title: "Hệ thống ẩn danh dữ liệu cá nhân khi hết thời hạn lưu"
+    epic: EP-02
+    feature: FT-06
+    actor: ACT-05
+    priority: Should
+    priority_reason: "Giải quyết mâu thuẫn S-012 (lưu vĩnh viễn) với bảo vệ dữ liệu cá nhân; thời hạn đã có từ A-002"
+    rules: [BR-002, BR-006, BR-008]
+    depends_on: []
+    sources: [S-012, S-013, A-001, A-002]
+    status: draft
+
+  - id: FR-014
+    title: "NFR - Hiệu năng mở báo cáo và áp bộ lọc"
+    epic: EP-01
+    feature: FT-04
+    actor: ACT-05
+    priority: Must
+    priority_reason: "Yêu cầu hiệu năng rõ trong S-004, đã định lượng ở A-014"
+    rules: [BR-016]
+    depends_on: [FR-002, FR-006]
+    sources: [S-003, S-004, A-014, A-018]
+    status: draft
+
+  - id: FR-015
+    title: "NFR - Số người dùng và truy cập đồng thời"
+    epic: EP-01
+    feature: FT-04
+    actor: ACT-05
+    priority: Should
+    priority_reason: "S-011 đã định lượng ở A-015 (quy mô nhỏ), rủi ro thấp"
+    rules: [BR-016, BR-017]
+    depends_on: [FR-014]
+    sources: [S-011, A-014, A-015]
+    status: draft
+
+  - id: FR-016
+    title: "NFR - Nền tảng sử dụng và tiêu chí nghiệm thu tính dễ dùng"
+    epic: EP-01
+    feature: FT-04
+    actor: ACT-02
+    priority: Could
+    priority_reason: "S-005 chỉ nghiệm thu bằng dùng thử, không có chỉ số riêng (A-021)"
+    rules: [BR-022, BR-023]
+    depends_on: [FR-002, FR-006, FR-009]
+    sources: [S-005, A-021, A-022]
+    status: draft
+
+business_rules:
+  - id: BR-001
+    text: "Khi khách yêu cầu xóa dữ liệu thì xóa trong vòng 24 giờ (không muộn hơn 24 giờ)"
+    src: [S-013, A-010]
+  - id: BR-002
+    text: "Dữ liệu cá nhân của khách được giữ tối đa 5 năm kể từ ngày yêu cầu hoàn tiền kết thúc, sau đó phải ẩn danh (thay thế quy tắc 'lưu vĩnh viễn' của S-012)"
+    src: [S-012, A-001, A-002]
+  - id: BR-003
+    text: "Chỉ Quản lý CSKH và Ban giám đốc được xem và xuất báo cáo hoàn tiền; nhân viên CSKH và các vai trò khác bị từ chối"
+    src: [S-002, S-006, S-014, A-005]
+  - id: BR-004
+    text: "Quản lý xem được mọi yêu cầu hoàn tiền ở mọi trạng thái (kể cả từ chối, đã hủy), mọi kênh bán, mọi khoảng thời gian, không giới hạn theo bộ phận"
+    src: [S-006, A-006]
+  - id: BR-005
+    text: "Yêu cầu hoàn tiền mới hoặc đổi trạng thái phải xuất hiện trên báo cáo chậm nhất 15 phút sau khi phát sinh; báo cáo hiển thị 'thời điểm cập nhật gần nhất'; không dùng chế độ cập nhật cuối ngày"
+    src: [S-015, A-003]
+  - id: BR-006
+    text: "Khi khách yêu cầu xóa, yêu cầu xóa được ưu tiên: thông tin nhận diện bị xóa hoặc thay bằng dữ liệu không thể nhận diện; số liệu hoàn tiền (số tiền, ngày, lý do, trạng thái) được giữ ở dạng ẩn danh để phân tích"
+    src: [S-012, S-013, A-001]
+  - id: BR-007
+    text: "24 giờ xóa dữ liệu tính theo giờ liên tục, kể cả ngày nghỉ, từ thời điểm hệ thống ghi nhận yêu cầu hợp lệ của khách"
+    src: [S-013, A-010]
+  - id: BR-008
+    text: "Dữ liệu hoàn tiền phục vụ kế toán được giữ 10 năm (phần nhận diện đã ẩn danh nếu khách yêu cầu xóa)"
+    src: [A-002]
+  - id: BR-009
+    text: "Việc cấp/thu hồi quyền xem và xuất báo cáo do Trưởng CSKH đề nghị và được ghi nhận lại"
+    src: [S-014, A-005]
+  - id: BR-010
+    text: "Báo cáo gồm cả danh sách và số liệu tổng hợp. Danh sách: mã yêu cầu, mã đơn, khách hàng, số tiền xin hoàn, số tiền đã hoàn, lý do, trạng thái, ngày tạo, ngày xử lý, người duyệt. Tổng hợp: số yêu cầu và tổng tiền hoàn theo trạng thái và theo kỳ được lọc"
+    src: [S-002, S-009, A-004]
+  - id: BR-011
+    text: "Báo cáo chỉ hiển thị tên và mã khách; số điện thoại và email bị che một phần; không hiển thị thông tin tài khoản/thẻ nhận tiền; khách đã yêu cầu xóa hiển thị ở dạng ẩn danh"
+    src: [S-010, A-006, A-007]
+  - id: BR-012
+    text: "File xuất áp dụng đúng quy tắc che dữ liệu như trên màn hình (BR-011)"
+    src: [S-008, A-007, A-012]
+  - id: BR-013
+    text: "Tiêu chí lọc gồm: khoảng ngày (ngày tạo yêu cầu), trạng thái, lý do hoàn tiền, khoảng số tiền, kênh bán, người duyệt; các tiêu chí kết hợp đồng thời (và); mặc định hiển thị tháng hiện tại"
+    src: [S-007, A-011]
+  - id: BR-014
+    text: "Xuất định dạng Excel; nội dung đúng theo bộ lọc đang áp dụng; gồm danh sách chi tiết và phần tổng hợp; tên file có thời điểm xuất"
+    src: [S-008, A-012]
+  - id: BR-015
+    text: "Mỗi lần xuất tối đa 50.000 dòng; vượt giới hạn thì báo lỗi yêu cầu thu hẹp bộ lọc"
+    src: [S-008, A-013]
+  - id: BR-016
+    text: "Mở báo cáo và áp bộ lọc phải hoàn tất dưới 1 giây với tối đa 100.000 yêu cầu hoàn tiền trong phạm vi lọc, đạt ở ít nhất 95% số lần đo; xuất file không áp dụng mức này"
+    src: [S-004, A-014]
+  - id: BR-017
+    text: "Hệ thống phục vụ khoảng 30 người dùng báo cáo; tối đa 10 người truy cập cùng lúc vẫn phải đạt mức của BR-016"
+    src: [S-011, A-015]
+  - id: BR-018
+    text: "Ghi lịch sử: ai xem báo cáo, ai xuất file (kèm bộ lọc), ai được cấp/thu hồi quyền (và việc xóa dữ liệu khách khi tính năng xóa được triển khai); Ban giám đốc và Pháp chế được xem lịch sử; giữ 2 năm"
+    src: [S-010, S-014, A-016]
+  - id: BR-019
+    text: "Chỉ người đăng nhập bằng tài khoản công ty mới truy cập được báo cáo"
+    src: [S-010, A-017]
+  - id: BR-020
+    text: "Báo cáo xếp yêu cầu vào ngày theo ngày tạo yêu cầu, giờ Việt Nam; số tiền theo VND, không có phần lẻ"
+    src: [S-002, A-020]
+  - id: BR-021
+    text: "Khi không có dữ liệu phù hợp bộ lọc hiển thị 'Không có dữ liệu phù hợp'; khi không tải được dữ liệu báo lỗi kèm thời điểm cập nhật gần nhất, không hiển thị số liệu cũ mà không ghi chú"
+    src: [A-023]
+  - id: BR-022
+    text: "Báo cáo chỉ dùng trên trình duyệt máy tính"
+    src: [A-022]
+  - id: BR-023
+    text: "Nghiệm thu tính dễ dùng bằng buổi dùng thử với quản lý thực tế: họ tự hoàn thành các thao tác chính (lọc, xem chi tiết, xuất file) mà không cần hướng dẫn; không đặt chỉ số riêng"
+    src: [S-005, A-021]
+  - id: BR-024
+    text: "Tiếp nhận yêu cầu xóa của khách qua web, app, hotline; xác minh bằng tài khoản đã đăng nhập hoặc thông tin liên hệ đã đăng ký; CSKH tiếp nhận, hệ thống xóa; khách nhận thông báo khi hoàn tất; nếu còn yêu cầu hoàn tiền đang xử lý thì báo khách và xóa ngay sau khi hoàn tất (chỉ ghi nhận, thuộc đợt riêng)"
+    src: [S-013, A-008, A-009]
+  - id: BR-025
+    text: "File đã xuất không thu hồi được khi khách yêu cầu xóa sau đó; việc xuất được ghi rõ trong lịch sử xuất; người xuất được nhắc trong quy định nội bộ"
+    src: [A-024]
+  - id: BR-026
+    text: "[ASSUMPTION] Màn hình chi tiết hiển thị các trường của BR-010 cho một yêu cầu; sắp xếp theo từng cột của danh sách; A-019 chỉ nêu có chức năng này, không nêu trường/cột cụ thể"
+    src: [A-019]
+
+out_of_scope:
+  - text: "Tiếp nhận và xử lý yêu cầu xóa dữ liệu của khách (kênh, xác minh, thông báo, hoãn xóa, hạn 24 giờ): làm ở đợt riêng; đợt này báo cáo chỉ không hiển thị thông tin nhận diện của khách đã xóa (BR-001, BR-007, BR-024 chỉ ghi nhận)"
+    src: [S-013, A-008, A-009, A-010]
+  - text: "Biểu đồ, so sánh giữa các kỳ và các chức năng khác ngoài xem, lọc, sắp xếp, xem chi tiết, xuất file ('v.v.' trong S-009)"
+    src: [S-009, A-019]
+  - text: "Ràng buộc chỉ định công nghệ lưu đệm trong S-003: không coi là ràng buộc bắt buộc, chỉ ghi kết quả cần đạt (BR-005, BR-016)"
+    src: [S-003, A-018]
+  - text: "Thu hồi file báo cáo đã được tải về trước khi khách yêu cầu xóa"
+    src: [A-024]
+  - text: "Sử dụng báo cáo trên điện thoại"
+    src: [A-022]
+  - text: "Yêu cầu bảo mật khác ngoài phân quyền, che dữ liệu, ghi lịch sử, đăng nhập tài khoản công ty"
+    src: [S-010, A-017]
+
+open_items: []   # Mọi câu Loại V (Q-002, Q-003, Q-013, Q-014, Q-015, Q-016) đã có giá trị cụ thể (giả định test)
+
+notes:
+  - "BR-001..BR-005 giữ mã từ model.yaml; text được cập nhật theo đáp án (A-xxx ưu tiên hơn nguồn thô). Mâu thuẫn CF-01 giải quyết bằng BR-002/BR-006, CF-02 và CF-04 bằng BR-005."
+  - "Đáp án là giả định để test pipeline, chưa phải quyết định nghiệp vụ thật."
