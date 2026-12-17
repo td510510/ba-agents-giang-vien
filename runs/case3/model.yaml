@@ -1,0 +1,223 @@
+actors:
+  - id: ACT-01
+    name: Khách hàng
+    note: "Người yêu cầu hoàn tiền; S-002 nhắc 'không cần khách yêu cầu'"
+    src: [S-002]
+    kind: stated
+    confidence: medium
+  - id: ACT-02
+    name: CSKH
+    src: [S-006, S-007]
+    kind: stated
+    confidence: high
+  - id: ACT-03
+    name: Quản lý CSKH
+    src: [S-008]
+    kind: stated
+    confidence: high
+  - id: ACT-04
+    name: Hãng vận chuyển (hệ thống ngoài)
+    src: [S-001]
+    kind: stated
+    confidence: high
+  - id: ACT-05
+    name: Kế toán
+    note: "Nguồn của bảng quy tắc ngưỡng duyệt; chưa rõ có tham gia quy trình hay chỉ là stakeholder"
+    src: [S-006, S-007, S-008, S-009]
+    kind: assumption
+    confidence: low
+  - id: ACT-06
+    name: Compliance
+    note: "Bên cần xác nhận thời hạn lưu log"
+    src: [S-005]
+    kind: stated
+    confidence: medium
+
+goals:
+  - id: G-01
+    actor: ACT-01
+    text: "Nhận lại tiền cho đơn hàng (yêu cầu hoàn tiền)"
+    src: [S-002]
+    kind: assumption
+    confidence: low
+  - id: G-02
+    actor: ACT-02
+    text: "Duyệt yêu cầu hoàn tiền có giá trị dưới hoặc đến 3.000.000đ"
+    src: [S-006, S-007]
+  - id: G-03
+    actor: ACT-03
+    text: "Duyệt yêu cầu hoàn tiền có giá trị trên 3.000.000đ"
+    src: [S-008]
+  - id: G-04
+    actor: ACT-02
+    text: "Xử lý yêu cầu hoàn tiền mà không lộ đầy đủ dữ liệu thẻ/tài khoản ngân hàng"
+    src: [S-004]
+    kind: assumption
+    confidence: low
+  - id: G-05
+    actor: ACT-05
+    text: "Kiểm soát hoàn tiền theo ngưỡng giá trị và không hoàn phí vận chuyển khi khách đổi ý"
+    src: [S-006, S-007, S-008, S-009]
+    kind: assumption
+    confidence: low
+
+processes:
+  - id: PR-01
+    name: "Phân luồng duyệt yêu cầu hoàn tiền theo giá trị"
+    steps:
+      - "Xác định giá trị đơn"
+      - "Dưới 500.000đ: CSKH duyệt luôn"
+      - "Từ 500.000đ đến 3.000.000đ: CSKH duyệt, bắt buộc ghi lý do"
+      - "Trên 3.000.000đ: Quản lý CSKH duyệt"
+    src: [S-006, S-007, S-008]
+  - id: PR-02
+    name: "Hoàn tiền tự động cho đơn giao thất bại 2 lần"
+    note: "Mới là câu hỏi, chưa được chốt; Hùng nói 'để mình hỏi lại'"
+    src: [S-002, S-003]
+    kind: assumption
+    confidence: low
+
+entities:
+  - id: ENT-01
+    name: Đơn hàng
+    attributes:
+      - "trạng thái giao hàng (DELIVERED từ hãng vận chuyển)"
+      - "giá trị đơn (VND)"
+      - "số lần giao thất bại"
+      - "phí vận chuyển"
+    src: [S-001, S-002, S-006, S-009]
+  - id: ENT-02
+    name: Yêu cầu hoàn tiền
+    attributes:
+      - "lý do (bắt buộc với đơn 500.000đ-3.000.000đ; có giá trị 'đổi ý')"
+      - "người duyệt (CSKH hoặc Quản lý CSKH)"
+    src: [S-007, S-008, S-009]
+  - id: ENT-03
+    name: Dữ liệu thẻ/tài khoản ngân hàng
+    attributes:
+      - "4 số cuối (được hiển thị trên giao diện CSKH)"
+    src: [S-004]
+  - id: ENT-04
+    name: Log truy cập dữ liệu thẻ/tài khoản
+    attributes:
+      - "thời hạn lưu tối thiểu 2 năm (chờ compliance xác nhận)"
+    src: [S-005]
+
+rules:
+  - id: BR-001
+    text: "'Đã giao' = trạng thái DELIVERED từ hãng vận chuyển"
+    src: [S-001]
+    kind: stated
+    confidence: high
+  - id: BR-002
+    text: "Đơn dưới 500.000đ: CSKH duyệt luôn"
+    src: [S-006]
+    kind: stated
+    confidence: high
+  - id: BR-003
+    text: "Đơn từ 500.000đ đến 3.000.000đ: CSKH duyệt, ghi nhận lý do bắt buộc"
+    src: [S-007]
+    kind: stated
+    confidence: high
+  - id: BR-004
+    text: "Đơn trên 3.000.000đ: Quản lý CSKH duyệt"
+    src: [S-008]
+    kind: stated
+    confidence: high
+  - id: BR-005
+    text: "Phí vận chuyển không hoàn nếu lý do hoàn tiền là 'đổi ý'"
+    src: [S-009]
+    kind: stated
+    confidence: high
+  - id: BR-006
+    text: "Đơn giao thất bại 2 lần thì tự hoàn tiền, không cần khách yêu cầu?"
+    src: [S-002, S-003]
+    kind: assumption
+    confidence: low
+    note: "Chỉ là câu hỏi của Minh, chưa được xác nhận; không phải quy tắc đã chốt"
+
+nfr:
+  - id: NFR-01
+    category: security
+    text: "Dữ liệu thẻ/tài khoản ngân hàng không hiển thị đầy đủ trên giao diện CSKH, chỉ 4 số cuối"
+    src: [S-004]
+    measurable: true
+  - id: NFR-02
+    category: compliance
+    text: "Log truy cập dữ liệu thẻ/tài khoản lưu tối thiểu 2 năm theo quy định nội bộ (chờ compliance xác nhận lại)"
+    src: [S-005]
+    measurable: true
+    confidence: medium
+  - id: NFR-03
+    category: performance
+    text: "Chưa có nguồn nào nêu yêu cầu hiệu năng/khả dụng; chưa có số đo"
+    src: []
+    kind: assumption
+    confidence: low
+    measurable: false
+
+constraints:
+  - id: CON-01
+    type: legal/compliance
+    text: "Thời hạn lưu log tối thiểu 2 năm theo quy định nội bộ; chờ compliance xác nhận"
+    src: [S-005]
+  - id: CON-02
+    type: security
+    text: "Chỉ hiển thị 4 số cuối dữ liệu thẻ/tài khoản trên giao diện CSKH"
+    src: [S-004]
+  - id: CON-03
+    type: technical
+    text: "Trạng thái giao hàng lấy từ hãng vận chuyển (DELIVERED)"
+    src: [S-001]
+
+assumptions:
+  - id: AS-01
+    text: "Giá trị 'đơn' trong ngưỡng 500.000đ / 3.000.000đ được hiểu là giá trị yêu cầu hoàn tiền/đơn hàng; chưa rõ có gồm phí vận chuyển hay không"
+    src: [S-006, S-007, S-008]
+    kind: assumption
+    confidence: low
+  - id: AS-02
+    text: "Các ghi chú kế toán (không ngày, không rõ người) được coi là quy tắc hiện hành"
+    src: [S-006, S-007, S-008, S-009]
+    kind: assumption
+    confidence: low
+  - id: AS-03
+    text: "Mốc đúng 3.000.000đ thuộc nhóm CSKH duyệt (theo S-007 'đến 3.000.000đ')"
+    src: [S-007, S-008]
+    kind: assumption
+    confidence: medium
+  - id: AS-04
+    text: "Các quy tắc ngưỡng áp dụng cho yêu cầu hoàn tiền (nguồn chỉ nói 'đơn')"
+    src: [S-006, S-007, S-008]
+    kind: assumption
+    confidence: low
+
+conflicts: []
+
+terms:
+  - id: T-01
+    term: "đã giao"
+    note: "S-001 định nghĩa = DELIVERED từ hãng vận chuyển; glossary: Ngày giao = ngày chuyển sang 'Đã giao'"
+    src: [S-001]
+  - id: T-02
+    term: "giao thất bại"
+    note: "Chưa định nghĩa (tiêu chí thất bại, có tính các trạng thái nào)"
+    src: [S-002]
+  - id: T-03
+    term: "đổi ý"
+    note: "Chưa định nghĩa; là một giá trị lý do hoàn tiền"
+    src: [S-009]
+  - id: T-04
+    term: "duyệt luôn"
+    note: "Chưa rõ: duyệt tự động hay CSKH duyệt không cần thêm điều kiện"
+    src: [S-006]
+    vague: true
+  - id: T-05
+    term: "quy định nội bộ"
+    note: "Chưa rõ văn bản/quy định cụ thể"
+    src: [S-005]
+    vague: true
+  - id: T-06
+    term: "Compliance"
+    note: "Chưa rõ ai xác nhận và khi nào"
+    src: [S-005]

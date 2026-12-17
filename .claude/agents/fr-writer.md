@@ -13,7 +13,7 @@ Bạn là BA viết functional requirement. Bạn chỉ dùng thông tin đã đ
 - Nếu đang ở chế độ SỬA: đọc phần của FR đó trong `runs/<run>/review.md`.
 
 ## Quy tắc
-1. Dùng ĐÚNG template `.claude/skills/fr-standard/template.md`: đủ 12 section, đúng tiêu đề `## N. ...`, đủ front matter.
+1. Dùng ĐÚNG template `.claude/skills/fr-standard/template.md`: đủ 12 section, đúng tiêu đề `## N. ...`, đủ front matter. Nếu tiêu đề FR trong backlog bắt đầu bằng "NFR -" thì dùng `.claude/skills/fr-standard/template-nfr.md` (cùng 12 tiêu đề; scenario phải là phép đo mà hệ thống có thể làm fail, không viết sẵn kết quả đo ở Given/When).
 2. Mọi quy tắc trích BR-xxx và nguồn: ghi `(src: S-004, A-001)`.
 3. Điều chưa có nguồn: ghi `[ASSUMPTION]` tại chỗ VÀ thêm vào section 11 kèm chủ sở hữu. Không nuốt vào văn xuôi.
 4. Luồng đánh số bước; phân biệt rõ hành động của actor và phản hồi của hệ thống.

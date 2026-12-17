@@ -131,7 +131,7 @@ Quy ước chấm: mỗi tiêu chí **Đạt / Chưa đạt**, không cho điể
 | Kiểm tra mới ở bước (5) có **ca dương và ca âm** (ca âm: lỗi thật bị bắt; ca dương: ticket đúng vẫn qua) | |
 | Nêu được hai giới hạn: critic cũng là LLM; vòng sửa tối đa 2 | |
 
-**Đề bài (5) gợi ý:** V5 — mọi mã S-/A- trong thân ticket phải có trong `sources` của front matter. Ví dụ lỗi thật: `runs/case4/fr/FR-002.md` (A-005, S-014 thiếu ở front matter).
+**Đề bài (5) gợi ý:** validator đã có V5 (`check_sources_used`) và `--model` (`check_model`). Đọc hai hàm này rồi viết một kiểm tra **mới**, ví dụ: mỗi `[ASSUMPTION #n]`/`[OPEN #n]` nhắc trong thân ticket phải có dòng n ở mục 11. Ví dụ lỗi thật cho V5: `runs/case4/fr.v1`, `runs/case2` (A-010 ở FR-006 trước khi khai).
 **Điều cần bắt từ ví dụ thật:**
 - Case 1: qua validator 100% nhưng cả 3 ticket bị critic trả về (11–12/16).
 - Case 2: viết lại ba vòng điểm không tăng đều (9–10 → 13 → 12–13); phụ thuộc sai bị critic mất ~100 nghìn token mới tìm ra, trong khi hàm so sánh với backlog bắt ngay.

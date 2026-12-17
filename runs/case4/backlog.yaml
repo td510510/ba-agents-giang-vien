@@ -48,7 +48,7 @@ frs:
     # BR-018 (ghi lịch sử) bỏ khỏi FR-002 theo quyết định người dùng: FR-011 sở hữu việc ghi lịch sử.
     rules: [BR-003, BR-004, BR-010, BR-020, BR-021, BR-022]
     depends_on: [FR-001]
-    sources: [S-002, S-006, S-009, A-004, A-006, A-019, A-020, A-022, A-023]
+    sources: [S-002, S-006, S-009, S-014, A-004, A-005, A-006, A-019, A-020, A-022, A-023]
     status: draft
 
   - id: FR-003

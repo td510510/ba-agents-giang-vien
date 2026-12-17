@@ -94,12 +94,12 @@ Số đo từ một lần chạy mẫu (run `refund-case1`, đơn vị: nghìn t
 
 **Chi phí:** khoảng 0,6 triệu token cho 3 ticket (kèm decompose và 2 vòng review). Ước lượng cho cả 16 FR là khoảng 4 triệu: không để học viên viết cả backlog.
 
-**Việc còn mở (làm nếu muốn mở rộng):** thêm V5 vào validator (mã S-/A- trong thân ticket phải có ở front matter, ghi nhận từ case 2 và 4); viết template NFR riêng.
+**Việc còn mở:** template NFR đã có (`template-nfr.md`) nhưng thử trên case 4 mới đạt 13/16, chưa tạo bước nhảy; kiểm tra `--model` và V5 đã có. Còn thiếu: người thật đọc ticket, nhập Jira thật, dạy thử, và một brief có bẫy do người khác viết.
 
 ## Dựng bản học viên
 ```
 python scripts/build_student_repo.py D:/Study/Teach/agents-hoc-vien   # thư mục đích phải chưa tồn tại
 ```
 Bản học viên giữ công cụ nhưng **thay 8 agent bằng bộ khung** (học viên tự viết ở module 3–8), bỏ `runs/`, `evals/*/gold`, `evals/*/expected-gaps.md`, `docs/giao-an/`, và cắt chú thích lỗi trong `examples/bad-FR.md`. File bài tập được cắt đáp án và đổi tên `bai-tap.md`.
-**Giảng viên phát thêm khi nộp bài:** `evals/case1/expected-gaps.md` (module 4), `evals/case1/gold/FR-001.md` (module 2), `evals/case4/expected-gaps.md` (đề mở rộng module 4), bản `bad-FR.md` có chú thích. Sau khi sửa repo giảng viên, chạy lại script (xóa thư mục đích cũ trước).
-**Chưa kiểm chứng:** chưa có học viên thật nào chạy bản này. Với bộ khung agent, `/ba-run` chỉ cho kết quả đúng sau khi học viên điền prompt, nên module 3 là lần đầu pipeline chạy được.
+**Giảng viên phát thêm khi nộp bài:** `evals/case1/expected-gaps.md` (module 4), `evals/case1/gold/FR-001.md` (module 2), `evals/case4/expected-gaps.md` (đề mở rộng module 4), bản `bad-FR.md` có chú thích. Sau khi sửa repo giảng viên, cập nhật bản học viên bằng `python scripts/build_student_repo.py <đích> --update`: chỉ ghi đè file sinh ra, **không xóa gì**, và liệt kê file thừa để bạn tự xử lý (nên commit trước khi cập nhật để xem được thay đổi bằng `git diff`).
+**Đã thử vai học viên giả lập hai lần (Module 3):** lần 1 chưa có mẫu, agent phải tự quyết 11 chỗ chủ yếu về **định dạng**; lần 2 có `mau/`, agent tự báo "phần lớn định dạng lấy từ mau/" nhưng liệt kê 18 điểm về **xử lý tình huống** mẫu không bao phủ (đường dẫn input, nhãn người nói, định nghĩa nhãn và confidence, chạy lại). Mẫu chuyển loại quyết định chứ không giảm tổng số; các chỗ trống phát hiện được đã bổ sung vào `mau/README.md` và bộ khung. Chưa có học viên người thật nào chạy bản này.

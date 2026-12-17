@@ -8,7 +8,10 @@ Bản học viên:
   - BỎ: runs/ (đáp án đã chạy), evals/*/gold, evals/*/expected-gaps.md, docs/giao-an/ (có đáp án).
   - TẠO: README.md học viên, bai-tap.md (đề bài + tiêu chí, đã cắt đáp án).
 
-Dùng:  python scripts/build_student_repo.py <thư-mục-đích>   (thư mục đích phải chưa tồn tại)
+Dùng:
+  python scripts/build_student_repo.py <thư-mục-đích>            # đích phải chưa tồn tại
+  python scripts/build_student_repo.py <thư-mục-đích> --update   # cập nhật repo học viên đã có (kể cả có .git):
+                                                                  # chỉ GHI ĐÈ file sinh ra, KHÔNG xóa gì; liệt kê file thừa để bạn tự xử lý
 """
 import re
 import shutil
@@ -42,6 +45,12 @@ AGENTS = {
     "exporter": ("Module 8", "runs/<run>/export/"),
 }
 
+INPUT_HINT = {
+    "intake": "Dữ liệu thô nằm ở `inputs/<tên-case>/` (KHÔNG phải `runs/`); đường dẫn do lệnh `/ba-run <run> <đường-dẫn>` truyền vào.",
+    "extractor": "`runs/<run>/sources.md`.",
+    "gap-hunter": "`runs/<run>/model.yaml` (và `sources.md` để trích nguồn).",
+}
+
 STUB_BODY = """# {name}: BỘ KHUNG, bạn tự viết prompt ({module})
 
 > Frontmatter ở trên là hợp đồng của agent này. Phần dưới đây bạn phải tự điền. Chưa điền thì `/ba-run` sẽ không cho kết quả đúng.
@@ -51,7 +60,8 @@ STUB_BODY = """# {name}: BỘ KHUNG, bạn tự viết prompt ({module})
 TODO: một câu, bạn là ai và chịu trách nhiệm điều gì.
 
 ## Input
-TODO: file nào bạn được đọc (đường dẫn dưới `runs/<run>/`).
+{inp}
+TODO: nêu rõ file nào bạn được đọc và bạn KHÔNG được đọc gì khác.
 
 ## Output
 Một file duy nhất: `{out}`
@@ -71,7 +81,7 @@ def stub_agent(src: Path, dst: Path, module: str, out: str) -> None:
     if not m:
         raise SystemExit(f"{src}: không có frontmatter")
     name = src.stem
-    dst.write_text(f"---\n{m.group(1)}\n---\n\n" + STUB_BODY.format(name=name, module=module, out=out), encoding="utf-8")
+    dst.write_text(f"---\n{m.group(1)}\n---\n\n" + STUB_BODY.format(name=name, module=module, out=out, inp=INPUT_HINT.get(name, "File do agent trước ghi dưới `runs/<run>/` (xem pipeline trong `CLAUDE.md`).")), encoding="utf-8")
 
 
 # --- bài tập: cắt phần đáp án --------------------------------------------------------------
@@ -150,18 +160,7 @@ GUIDE_NOTE = (
 )
 
 
-def main() -> int:
-    if len(sys.argv) != 2:
-        print(__doc__)
-        return 2
-    dst = Path(sys.argv[1]).resolve()
-    if dst.exists():
-        print(f"Thư mục đích đã tồn tại: {dst}. Chọn đường dẫn mới hoặc tự xóa thư mục cũ.")
-        return 1
-    if ROOT in dst.parents or dst == ROOT:
-        print("Thư mục đích không được nằm trong repo giảng viên.")
-        return 1
-
+def build(dst: Path) -> None:
     dst.mkdir(parents=True)
     for f in COPY_FILES:
         (dst / f).parent.mkdir(parents=True, exist_ok=True)
@@ -197,11 +196,56 @@ def main() -> int:
     first_nl = g.index("\n") + 1
     guide.write_text(g[:first_nl] + "\n" + GUIDE_NOTE + g[first_nl:], encoding="utf-8")
 
+    (dst / ".gitignore").write_text("__pycache__/\n*.pyc\n.claude/settings.local.json\n.env\n.env.*\n", encoding="utf-8")
+    (dst / ".gitattributes").write_text("* text=auto eol=lf\n", encoding="utf-8")
     (dst / "README.md").write_text(STUDENT_README, encoding="utf-8")
     (dst / "bai-tap.md").write_text(
         student_exercises(ROOT / "docs/giao-an/bai-tap-va-cham-diem.md"), encoding="utf-8"
     )
-    print(f"Đã dựng bản học viên: {dst}")
+
+
+def main() -> int:
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    update = "--update" in sys.argv[1:]
+    if len(args) != 1:
+        print(__doc__)
+        return 2
+    dst = Path(args[0]).resolve()
+    if ROOT in dst.parents or dst == ROOT:
+        print("Thư mục đích không được nằm trong repo giảng viên.")
+        return 1
+    if not update:
+        if dst.exists():
+            print(f"Thư mục đích đã tồn tại: {dst}. Chọn đường dẫn mới, hoặc dùng --update để cập nhật repo đã có.")
+            return 1
+        build(dst)
+        print(f"Đã dựng bản học viên: {dst}")
+        return 0
+    if not dst.exists():
+        print(f"--update cần thư mục đã tồn tại: {dst}")
+        return 1
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td) / "build"
+        build(tmp)
+        new = {p.relative_to(tmp) for p in tmp.rglob("*") if p.is_file()}
+        changed = 0
+        for rel in sorted(new):
+            src, tgt = tmp / rel, dst / rel
+            if not tgt.exists() or tgt.read_bytes() != src.read_bytes():
+                tgt.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(src, tgt)
+                changed += 1
+        stale = sorted(
+            str(p.relative_to(dst)) for p in dst.rglob("*")
+            if p.is_file() and ".git" not in p.relative_to(dst).parts and p.relative_to(dst) not in new
+            and p.name not in (".gitignore", ".gitattributes")
+        )
+    print(f"Đã cập nhật {changed} file trong {dst}")
+    if stale:
+        print("File có trong repo học viên nhưng KHÔNG còn sinh ra (chưa xóa, hãy tự xem xét):")
+        for s in stale:
+            print("  -", s)
     return 0
 
 
