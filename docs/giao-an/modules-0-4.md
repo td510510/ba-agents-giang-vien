@@ -58,6 +58,7 @@
 | 150–180 | So kết quả giữa các nhóm |
 
 **Lab:** viết `intake` và `extractor`, chạy trên case 1 và 2.
+**Mẫu định dạng:** thư mục `mau/` (một tình huống đổi size giày, không trùng case bài tập) và bảng "quy tắc nào cho agent nào" trong `CLAUDE.md`. Lý do có mẫu: thử vai học viên cho thấy nếu không có mẫu thì học viên phải tự quyết khoảng 11 chỗ về định dạng, khiến các nhóm ra những định dạng khác nhau mà module 4 phải đọc.
 **Kiểm tra:** mỗi mục trong `model.yaml` có `src`; không có suy diễn không gắn nhãn; case 2 phải ra 2 mâu thuẫn (7 và 14 ngày; 3 và 5 triệu).
 **Case 4:** extractor bắt đúng 2 mâu thuẫn thật (lưu vĩnh viễn ↔ xóa trong 24 giờ; real-time ↔ cuối ngày) và gắn `vague: true` cho "nhanh", "thân thiện", "bảo mật", "lượng người dùng lớn". Câu "Cần dùng Redis cache" được xếp là ràng buộc, không phải yêu cầu nghiệp vụ. Hỏi lớp: vì sao việc phân loại này quan trọng cho bước sau?
 **Bẫy để học viên tự gặp:** sửa prompt agent giữa phiên rồi chạy lại mà kết quả không đổi. Khởi động lại phiên. Trong lần chạy mẫu, `questions.v2-old-prompt.md` được sinh ra đúng theo cách này.
